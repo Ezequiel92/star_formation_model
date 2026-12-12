@@ -22,6 +22,7 @@
  *                static double interpolate1D(double x, const void *dtable)
  *                static double interpolate2D(double x, double y, const void *dtable)
  *                static double J21(double z)
+ *                static double shielding(double fm, double fd, double rho_c, double *sd)
  *                static int sf_ode(double t, const double y[], double f[], void *parameters)
  *                static int integrate_ode(double *ic, double *parameters, double it)
  *                static void two_phase_fractions(const int index, double *fi_gas, double *fn_gas)
@@ -439,6 +440,39 @@ static double J21(double z)
  * ODE functions
  ***************************************************************************************************/
 
+/*! \brief Compute the shielding of the gas against Lyman-Werner photons.
+ *
+ *  \param[in] fm Molecular gas fraction [dimensionless].
+ *  \param[in] fd Dust fraction [dimensionless].
+ *  \param[in] rho_c Cell density [mp * cm^(-3)].
+ *  \param[out] sd Dust shielding [dimensionless].
+ *
+ *  \return The combined shielding (dust and molecular self-shielding) [dimensionless].
+ */
+static double shielding(double fm, double fd, double rho_c, double *sd)
+{
+    /* Shielding length [cm] */
+    double Lsh = ODE_CLSH / sqrt(rho_c);
+
+    /* Dust optical depth */
+    double tau_d = ODE_CSD * fd * rho_c * Lsh;
+
+    /* Dust shielding */
+    *sd = exp(-tau_d);
+
+    /* Molecular self-shielding optical depth */
+    double xp1    = ODE_CSH2 * fmax(fm, 0.0) * rho_c * Lsh + 1.0;
+    double xp1_2  = xp1 * xp1;
+    double sq_xp1 = sqrt(xp1);
+    double tau_sh = ODE_EXPFAC * sq_xp1;
+
+    /* Molecular self-shielding */
+    double exp_xp1 = exp(-tau_sh);
+    double sh2     = ((1 - WH2) / xp1_2) + (WH2 * exp_xp1 / sq_xp1);
+
+    return *sd * sh2;
+}
+
 /*! \brief Evaluate the system of equations of our model.
  *
  *  Evaluate the six ODEs of the model, using the following variables:
@@ -519,27 +553,8 @@ static int sf_ode(double t, const double y[], double f[], void *parameters)
 	 * Shielding
      ************/
 
-    /* Shielding length [cm] */
-    double Lsh = ODE_CLSH / sqrt(rho_c);
-
-    /* Dust optical depth */
-    double tau_d = ODE_CSD * fd * rho_c * Lsh;
-
-	/* Dust shielding */
-    double sd = exp(-tau_d);
-
-    /* Molecular self-shielding optical depth */
-    double xp1    = ODE_CSH2 * fmax(fm, 0.0) * rho_c * Lsh + 1.0;
-    double xp1_2  = xp1 * xp1;
-    double sq_xp1 = sqrt(xp1);
-    double tau_sh = ODE_EXPFAC * sq_xp1;
-
-    /* Molecular self-shielding */
-    double exp_xp1 = exp(-tau_sh);
-    double sh2     = ((1 - WH2) / xp1_2) + (WH2 * exp_xp1 / sq_xp1);
-
-    /* Combined shielding  */
-	double e_diss = sd * sh2;
+    double sd;
+    double e_diss = shielding(fm, fd, rho_c, &sd);
 
     /*****************
      * Net ionization
@@ -821,6 +836,40 @@ double rate_of_star_formation(const int index)
     }
 
     /**********************************************************************************************
+     * Molecular fraction carried over from the previous integration
+     **********************************************************************************************/
+
+    double f_mol = 0.0;
+    if (!isnan(SphP[index].parameter_a))
+    {
+        double *frac_prev = SphP[index].ODE_fractions;
+
+        /* Time since the start of the previous integration [Myr] */
+        double t_el;
+        if (All.ComovingIntegrationOn)
+        {
+            t_el = log(All.Time / SphP[index].parameter_a);
+        }
+        else
+        {
+            t_el = All.Time - SphP[index].parameter_a;
+        }
+        t_el *= T_MYR * All.cf_atime / All.cf_time_hubble_a;
+
+        /* Time outside the model [Myr] */
+        double gap = fmax(0.0, t_el - SphP[index].integration_time);
+
+        /* Surviving fraction after photodissociation by the LWB during the gap */
+        double fm_prev  = fmax(frac_prev[2], 0.0);
+        double fd_prev  = fmax(frac_prev[5], 0.0);
+        double rho_prev = SphP[index].parameter_rhoC;
+        double sd;
+        double k_LW = shielding(fm_prev, fd_prev, rho_prev, &sd) * SphP[index].parameter_LWB;
+
+        f_mol = exp(-k_LW * gap) * fmin(1.0, fmax(0.0, fm_prev / (frac_prev[0] + frac_prev[1] + fm_prev)));
+    }
+
+    /**********************************************************************************************
      * Compute the integration time
      **********************************************************************************************/
 
@@ -982,11 +1031,11 @@ double rate_of_star_formation(const int index)
     /* Ionized gas mass fraction [dimensionless] */
     fi = (1 - Z) * fi_gas;
 
-    /* Atomic gas mass fraction [dimensionless] (all the neutral gas starts as atomic) */
-    fa = (1 - Z) * fn_gas;
-
     /* Molecular gas mass fraction [dimensionless] */
-    fm = 0.0;
+    fm = (1 - Z) * fmin(f_mol, fn_gas);
+
+    /* Atomic gas mass fraction [dimensionless] (the rest of the neutral gas) */
+    fa = (1 - Z) * fn_gas - fm;
 
     /* Stellar mass fraction [dimensionless] */
     fs = 0.0;

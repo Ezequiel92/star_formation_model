@@ -184,7 +184,7 @@ TikzPictures.TikzPicture(
 		% Phases (the same positions in both diagrams)
 		\node[box] (atom) {H\,\textsc{i}};
 		\node[box, left=2.6cm of atom] (ion) {H\,\textsc{ii}};
-		\node[box, right=2.6cm of atom] (molecule) {H$_2$};
+		\node[box, right=2.6cm of atom] (molecule) {$\mathrm{H}_2$};
 		\node[box, below=2.6cm of atom] (stars) {Stars};
 		\node[box, below left=1.1cm and 0.6cm of stars] (metals) {Metals};
 		\node[box, below right=1.1cm and 0.6cm of stars] (dust) {Dust};
@@ -251,7 +251,7 @@ TikzPictures.TikzPicture(
 		% Phases (the same positions in both diagrams)
 		\node[box] (atom) {H\,\textsc{i}};
 		\node[box, left=4cm of atom] (ion) {H\,\textsc{ii}};
-		\node[box, right=4cm of atom] (molecule) {H$_2$};
+		\node[box, right=4cm of atom] (molecule) {$\mathrm{H}_2$};
 		\node[box, below=2.9cm of atom] (stars) {Stars};
 		\node[box, below left=1.5cm and 1.3cm of stars] (metals) {Metals};
 		\node[box, below right=1.5cm and 1.3cm of stars] (dust) {Dust};
@@ -308,7 +308,7 @@ Below is a list of physical constants that appear explicitly in the equations
 
 *  $\eta_\mathrm{diss}^*$: Rate of molecular gas dissociation by stellar radiation per unit mass of newly formed stars.
 *  $\eta_\mathrm{ion}^*$: Rate of atomic gas ionization by stellar radiation per unit mass of newly formed stars.
-*  $R$: Fraction of a stellar population’s mass that is returned to the ISM as ionized gas and metals.
+*  $R$: Fraction of a stellar population’s mass that is returned to the ISM as ionized gas, metals, and dust.
 *  $Z_\mathrm{SN}$: Fraction of the returned mass that consists of metals.
 *  $\Gamma_\mathrm{UVB}$: Photoionization rate due to the ultraviolet background (UVB).
 *  $\Gamma_\mathrm{LWB}$: Photodissociation rate due to the Lyman-Werner background (LWB).
@@ -352,50 +352,54 @@ $\begin{equation}
     \tau_\mathrm{star} = \frac{t_\text{ff}}{\epsilon_\text{ff}} \, ,
 \end{equation}$
 
-where $\epsilon_\text{ff}$ is the star formation efficiency and $t_\text{ff}$ is the free-fall time, which is the time for a pressure-free spherical cloud to collapse into a point due to its self-gravity,
+where $\epsilon_\text{ff}$ is the star formation efficiency per free-fall time and $t_\text{ff}$ is the free-fall time, which is the time for a pressure-free spherical cloud to collapse into a point due to its self-gravity,
 
 $\begin{equation}
-    t_\text{ff} = \sqrt{\frac{3\pi}{32 \, G \, \rho_\mathrm{cell}}} \, ,
+    t_\text{ff}(\rho) = \sqrt{\frac{3\pi}{32 \, G \, \rho}} \, ,
 \end{equation}$
 
-where $G$ is the gravitational constant and $\rho_\mathrm{cell}$ is the density of the corresponding gas cell.
+where $G$ is the gravitational constant and $\rho$ is the density of the gas that forms the stars.
 
-In the literature, a value of $\epsilon_\text{ff} \approx 0.01$ is commonly used ([Krumholz2007](https://doi.org/10.1086/509101), [Krumholz2014](https://doi.org/10.1016/j.physrep.2014.02.001)), although there is still significant uncertainty regarding its true value ([Lee2016](https://doi.org/10.3847/1538-4357/833/2/229), [Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f)). In our model, we adopt $\epsilon_\text{ff} = 1.0$ because star formation is self-regulated through the coupled evolution of gas phases, as described by the system of ODEs. This framework naturally determines the effective star formation rate. We note, however, that previous studies have shown this parameter has little impact on the global properties of simulated galaxies ([Li2018](https://doi.org/10.3847/1538-4357/aac9b8), [Brown2022](https://doi.org/10.1093/mnras/stac1164)).
+### Density of the free-fall time
+
+In our model, the gas that forms stars is the molecular gas, and its density is not the mean density of the cell, $\rho_\mathrm{cell}$. The condensation rate (see the section Condensation) includes the clumping factor $C_\rho = \langle \rho^2 \rangle / \langle \rho \rangle^2$, which is equivalent to stating that the gas forms $\mathrm{H}_2$ at its mass-weighted density, $\langle \rho^2 \rangle / \langle \rho \rangle = C_\rho \, \rho_\mathrm{cell}$. Evaluating the free-fall time at $\rho_\mathrm{cell}$ would describe the same molecular gas with two different densities, so we use
+
+$\begin{equation}
+    t_\text{ff} = t_\text{ff}(C_\rho \, \rho_\mathrm{cell}) = \frac{t_\text{ff}(\rho_\mathrm{cell})}{C_\rho^{1/2}} \, .
+\end{equation}$
+
+This is also the prescription of the star formation theory we follow. [Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69) write the local star formation law as $\Sigma_\mathrm{SFR} = f_\mathrm{H2} \, \epsilon_\text{ff} \, \Sigma_\mathrm{gas} / t_\text{ff}$, and point out that in a disc like the Milky Way the density that sets $t_\text{ff}$ is that of the molecular clouds, $n_\mathrm{GMC} \approx 30 \, \mathrm{cm^{-3}}$, not the mean density of the ISM, $n_\mathrm{gal} \approx 1 \, \mathrm{cm^{-3}}$, a factor of $\sim 5$ in $t_\text{ff}$. They also note that Galactic molecular clouds are $\sim 100$ times denser than the surrounding ISM, and that the average density of all the molecular gas in the Galaxy is $\sim 30 \, \mathrm{cm^{-3}}$. Likewise, the turbulence-regulated theory of [Krumholz2005](https://doi.org/10.1086/431734) defines $\epsilon_\text{ff}$ with respect to the free-fall time at the mean density of the cloud. For a cell with the mean density of a Milky Way-like disc ($n_\mathrm{H} \approx 0.5$ -- $1 \, \mathrm{cm^{-3}}$), $C_\rho \, \rho_\mathrm{cell}$ corresponds to the density of those clouds, $n_\mathrm{H} \approx 50$ -- $100 \, \mathrm{cm^{-3}}$ (see the section Condensation), for which $t_\text{ff} \approx 4.4$ -- $6.2 \, \mathrm{Myr}$.
+
+Notice that, unlike condensation, star formation is not a two-body process ($\psi \propto \rho^{1/2}$), so evaluating $t_\text{ff}$ at the mass-weighted density is not an exact average over the unresolved density distribution. For instance, for a lognormal distribution the mass-weighted mean of $\rho^{1/2}$ is $C_\rho^{3/8} \, \rho_\mathrm{cell}^{1/2}$ instead of $C_\rho^{1/2} \, \rho_\mathrm{cell}^{1/2}$. This does not affect the model, because observations and theory also define $\epsilon_\text{ff}$ with a characteristic density of the molecular gas or of the clouds (see below), but it means that $C_\rho \, \rho_\mathrm{cell}$ has to be understood as that characteristic density, not as an exact average.
+
+### Efficiency per free-fall time
+
+In LOZ25 we adopted $\epsilon_\text{ff} = 1$, with $t_\text{ff}$ evaluated at $\rho_\mathrm{cell}$, arguing that star formation is self-regulated by the coupled evolution of the gas phases. However, as $\psi \propto f_m$, every cell has $M_m / \mathrm{SFR} = \tau_\mathrm{star} = t_\text{ff} / \epsilon_\text{ff}$, whatever the value of $f_m$ the ODEs reach, so $\epsilon_\text{ff}$ is not absorbed by the self-regulation, it sets the molecular content of the gas (see also [Semenov2017](https://doi.org/10.3847/1538-4357/aa8096)). With $\epsilon_\text{ff} = 1$, the molecular gas is consumed in $\approx 50 \, \mathrm{Myr}$ at $\rho_\mathrm{cell} = 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}}$, while the observed molecular depletion times of nearby galaxies are $\approx 2 \, \mathrm{Gyr}$ ([Bigiel2008](https://doi.org/10.1088/0004-6256/136/6/2846), [Leroy2013](https://doi.org/10.1088/0004-6256/146/2/19), [Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f)).
+
+The efficiency $\epsilon_\text{ff}$ is a property of the molecular gas, defined with respect to the free-fall time at its own density, so we take it from observations that resolve that density. [Leroy2017](https://doi.org/10.3847/1538-4357/aa7fef) measure $\epsilon_\text{ff} = 0.30$ -- $0.36\%$ in M51, with the molecular gas resolved at $40 \, \mathrm{pc}$ and a depletion time of $1.5$ -- $1.7 \, \mathrm{Gyr}$. The free-fall time implied by their measurement, $\approx 5 \, \mathrm{Myr}$, corresponds to $n_\mathrm{H} \approx 50$ -- $100 \, \mathrm{cm^{-3}}$, the density of molecular clouds that the model assigns to the molecular gas. This agrees with the $0.7\%$ found by [Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f) for 14 nearby galaxies, once rescaled ($\epsilon_\text{ff} \propto \rho^{-1/2}$ at fixed depletion time) from the lower density they assume for the molecular gas ($\approx 18 \, m_\mathrm{p} \, \mathrm{cm^{-3}}$), and it is below the $\sim 1.5$ -- $1.8\%$ of individual Galactic clouds, whose measurements focus on their densest, actively star-forming parts ([Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f)). We adopt $\epsilon_\text{ff} = 0.0035$.
+
+#### Final form
 
 With all the previous definitions, we have
 
 $\begin{equation}
-    \tau_\mathrm{star} = \frac{1}{C_\mathrm{star} \, \sqrt{\rho_\mathrm{cell}}} \, ,
+    \tau_\mathrm{star} = \frac{t_\text{ff}(C_\rho \, \rho_\mathrm{cell})}{\epsilon_\text{ff}} = \frac{1}{C_\mathrm{star} \, \sqrt{\rho_\mathrm{cell}}} \, ,
 \end{equation}$
 
 where
 
 $\begin{equation}
 	\begin{split}
-	    C_\mathrm{star} &= \sqrt{\frac{32 \, G}{3\pi}} \\
-		&= 0.0194 \, m_\mathrm{p}^{-1/2} \, \mathrm{Myr^{-1} \, cm^{3/2}} \, .
+		C_\mathrm{star} &= \epsilon_\text{ff} \, C_\rho^{1/2} \, \sqrt{\frac{32 \, G}{3\pi}} \\
+		&= 6.80 \times 10^{-4} \, m_\mathrm{p}^{-1/2} \, \mathrm{Myr^{-1} \, cm^{3/2}} \, ,
 	\end{split}
 \end{equation}$
+
+i.e. $\tau_\mathrm{star} \approx 1.47 \, \mathrm{Gyr} \, (\rho_\mathrm{cell} / 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}})^{-1/2}$.
+
+Neither $\epsilon_\text{ff}$ nor $C_\rho$ is calibrated against the observed depletion times. Both rest on the same physical reference, a cell with the mean density of the Milky Way disc, whose molecular gas $C_\rho$ places at the density of Galactic molecular clouds (see the section Condensation), the density at which $\epsilon_\text{ff}$ is measured. The agreement of $\tau_\mathrm{star}$ with the observed depletion times ($\approx 2 \, \mathrm{Gyr}$) is therefore a consistency check, and the depletion time of the simulated galaxy depends on the density of the cells that hold its molecular gas.
 """
   ╠═╡ =#
-
-# ╔═╡ 0baae21f-71b5-42fd-be33-31de085928d3
-begin
-	# Star formation constant
-	const C_star = sqrt(32u"G" / 3π)
-
-	# Our choice of units for C_star
-	const cs_unit = m_u^(-1/2) * t_u^-1 * l_u^(3/2)
-
-	# Nominal value of C_star in our choice of units
-	const c_star = ustrip(Unitful.NoUnits, C_star / cs_unit)
-
-	# Star formation time-scale
-	τ_star(ρc) = 1.0 / (c_star * sqrt(ρc))
-
-	# Fractional SFR
-	@inline ψ(fm, ρc) = c_star * fm * sqrt(ρc)
-end;
 
 # ╔═╡ a7c5650c-9bbc-44a1-8d51-d473864faae7
 # ╠═╡ skip_as_script = true
@@ -480,7 +484,7 @@ $\begin{equation}
     \frac{\mathrm{d}}{\mathrm{d}t} n_m \biggr\rvert_\mathrm{condensation} = \frac{1}{2} \, \gamma \, \langle v_a \rangle \, n_d \, n_a \, \langle \sigma_d \rangle \, ,
 \end{equation}$
 
-where $\langle v_a \rangle$ is the average thermal velocity of hydrogen atoms, $\langle \sigma_d \rangle$ is the mean geometric cross-section of a dust grain, $n_d$ and $n_a$ are the number densities of dust grains and atomic hydrogen respectively, and $\gamma$ is the recombination coefficient, defined as the fraction of atoms striking a grain that eventually form a molecule. As far as we know, most of the early works only use this expression in equilibrium equations ([Hollenbach1971a](https://doi.org/10.1086/150754), [Hollenbach1971b](https://doi.org/10.1086/150755), [Jura1974](https://doi.org/10.1086/152975), [Jura1975](https://doi.org/10.1086/153545), [Black1987](https://doi.org/10.1086/165740), [Sternberg1988](https://doi.org/10.1086/166664), [Goldshmidt1995](https://doi.org/10.1086/175168)), and it first appears in a differential equation that does not assume equilibrium in [Draine1996](https://doi.org/10.1086/177689).
+where $\langle v_a \rangle$ is the average thermal velocity of hydrogen atoms, $\langle \sigma_d \rangle$ is the mean geometric cross-section of a dust grain, $n_d$ and $n_a$ are the number densities of dust grains and atomic hydrogen respectively, and $\gamma$ is the fraction of atoms striking a grain that eventually form a molecule. As far as we know, most of the early works only use this expression in equilibrium equations ([Hollenbach1971a](https://doi.org/10.1086/150754), [Hollenbach1971b](https://doi.org/10.1086/150755), [Jura1974](https://doi.org/10.1086/152975), [Jura1975](https://doi.org/10.1086/153545), [Black1987](https://doi.org/10.1086/165740), [Sternberg1988](https://doi.org/10.1086/166664), [Goldshmidt1995](https://doi.org/10.1086/175168)), and it first appears in a differential equation that does not assume equilibrium in [Draine1996](https://doi.org/10.1086/177689).
 
 Following [Hollenbach1971b](https://doi.org/10.1086/150755) (see Section II), we use
 
@@ -500,31 +504,31 @@ $\begin{align}
 so
 
 $\begin{equation}
-    n_d \, \langle \sigma_d \rangle = \frac{3}{4} \, \frac{f_d \, \rho_\mathrm{cell}}{s \, a_\mathrm{eff}} \, ,
+    n_d \, \langle \sigma_d \rangle = \frac{3}{4} \, \frac{f_d \, \rho_\mathrm{cell}}{s \, \bar{a}} \, ,
 \end{equation}$
 
-where $a_\mathrm{eff} = \langle a^3 \rangle / \langle a^2 \rangle$ is the effective grain radius. We use the values
+where $\bar{a} = \langle a^3 \rangle / \langle a^2 \rangle$ is the effective grain radius. We use the values
 
 $\begin{align}
-    a_\mathrm{eff} &= \frac{\langle a^3 \rangle_0}{\langle a^2 \rangle_0} = 0.0158 \, \mathrm{μm} \, , \\
+    \bar{a} &= \frac{\langle a^3 \rangle_0}{\langle a^2 \rangle_0} = 0.0158 \, \mathrm{μm} \, , \\
     s &= 3 \, \mathrm{g \, cm^{-3}} \, ,
 \end{align}$
 
-where $a_\mathrm{eff}$ comes from models C and F of [Hirashita2011](https://doi.org/10.1111/j.1365-2966.2011.19131.x) (Table 2), the same size distribution we use for dust growth, and $s$ is taken from footnote 5 of [Ragone-Figueroa2024](https://doi.org/10.1051/0004-6361/202451344), which lies between the values for silicate ($3.3 \, \mathrm{g \, cm^{-3}}$) and graphite ($2.26 \, \mathrm{g \, cm^{-3}}$) in Table 1 of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x). Notice that the number-weighted mean radius of the same distribution, $\langle a \rangle = 0.00167 \, \mathrm{μm}$, is not the relevant quantity here, as it is dominated by the smallest grains.
+where $\bar{a}$ comes from models C and F of [Hirashita2011](https://doi.org/10.1111/j.1365-2966.2011.19131.x) (Table 2), the same size distribution we use for dust growth, and $s$ is taken from footnote 5 of [Ragone-Figueroa2024](https://doi.org/10.1051/0004-6361/202451344), which lies between the values for silicate ($3.3 \, \mathrm{g \, cm^{-3}}$) and graphite ($2.26 \, \mathrm{g \, cm^{-3}}$) in Table 1 of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x). Notice that the number-weighted mean radius of the same distribution, $\langle a \rangle = 0.00167 \, \mathrm{μm}$, is not the relevant quantity here, as it is dominated by the smallest grains.
 
 Using $f_m = 2 \, m_\mathrm{p} \, n_m / \rho_\mathrm{cell}$ and $n_a = f_a \, \rho_\mathrm{cell} / m_\mathrm{p}$, the condensation rate becomes
 
 $\begin{align}
     \frac{\mathrm{d}}{\mathrm{d}t} f_m \biggr\rvert_\mathrm{condensation} &= \frac{2 \, m_\mathrm{p}}{\rho_\mathrm{cell}} \, \frac{1}{2} \, \gamma \, \langle v_a \rangle \, n_d \, n_a \, \langle \sigma_d \rangle \\
-	&= \frac{m_\mathrm{p}}{\rho_\mathrm{cell}} \, \gamma \, \langle v_a \rangle \, f_a \, \frac{\rho_\mathrm{cell}}{m_\mathrm{p}} \, \frac{3}{4} \, \frac{f_d \, \rho_\mathrm{cell}}{s \, a_\mathrm{eff}} \\
-	&= \frac{3}{4} \, \frac{\gamma \, \langle v_a \rangle \, \rho_\mathrm{cell}}{s \, a_\mathrm{eff}} \, f_d \, f_a \\
+	&= \frac{m_\mathrm{p}}{\rho_\mathrm{cell}} \, \gamma \, \langle v_a \rangle \, f_a \, \frac{\rho_\mathrm{cell}}{m_\mathrm{p}} \, \frac{3}{4} \, \frac{f_d \, \rho_\mathrm{cell}}{s \, \bar{a}} \\
+	&= \frac{3}{4} \, \frac{\gamma \, \langle v_a \rangle \, \rho_\mathrm{cell}}{s \, \bar{a}} \, f_d \, f_a \\
 	&= \frac{f_a}{\tau_\mathrm{cond}} \, ,
 \end{align}$
 
 with the time scale
 
 $\begin{equation}
-    \tau_\mathrm{cond} = \frac{4 \, s \, a_\mathrm{eff}}{3 \, \gamma \, \langle v_a \rangle \, \rho_\mathrm{cell} \, f_d} \, .
+    \tau_\mathrm{cond} = \frac{4 \, s \, \bar{a}}{3 \, \gamma \, \langle v_a \rangle \, \rho_\mathrm{cell} \, f_d} \, .
 \end{equation}$
 
 This time scale has two limitations, which we correct as follows.
@@ -537,7 +541,7 @@ $\begin{equation}
 
 i.e. $10^{-3}$ of the Milky Way dust-to-gas mass ratio. The hydrogen mass fraction, $X = 0.76$, converts $\mathcal{D}_\mathrm{ref}$, which is a mass of dust per unit mass of hydrogen, into a mass of dust per unit mass of gas, the same normalization as $f_d$. This correction both eliminates the divergence and accounts for the formation of molecular hydrogen in environments with very low dust content.
 
-Second, the rate is proportional to $n_a \, n_d$, i.e. to the square of the gas density, so computing it with the mean density of the cell underestimates it when the gas is clumpy on scales below the resolution. Following [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x), we account for these unresolved density fluctuations with a clumping factor, $C_\rho = \langle \rho^2 \rangle / \langle \rho \rangle^2$, which multiplies the rate (for a detailed justification see Section 3.3 of [Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x)). The clumping factor is also used for the recombination of ionized gas during the epoch of reionization, but we only apply it to the condensation rate.
+Second, the rate is proportional to $n_a \, n_d$, i.e. to the square of the gas density, so computing it with the mean density of the cell underestimates it when the gas is clumpy on scales below the resolution. Following [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x), we account for these unresolved density fluctuations with a clumping factor, $C_\rho = \langle \rho^2 \rangle / \langle \rho \rangle^2$, which multiplies the rate (for a detailed justification see Section 3.3 of [Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x)). The clumping factor is also used for the recombination of ionized gas during the epoch of reionization. In our model we apply it to the processes that happen in the cold, dense gas: the condensation rate, the dust accretion rate (see the section Dust accretion), and the free-fall time of star formation (see the section Star formation). We do not apply it to recombination, as the ionized gas of a star-forming cell is the diffuse gas between the clumps, nor to the columns of the shielding factors, which we keep evaluated at the mean density of the cell (see the section Shielding length).
 
 The values used in the literature range between $1$ and $100$:
 
@@ -546,16 +550,18 @@ The values used in the literature range between $1$ and $100$:
 | [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) | Section 2.2 | $10$ (fiducial) and tested values of $1$, $10$, and $100$ | Section 2.1 |
 | [Gnedin2011](https://doi.org/10.1088/0004-637X/728/2/88) | Section A.7 | $10 - 30$ | Section 2.1 |
 | [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x) | Section 2.2.1 | $10$ (taken from [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55)) | Section 2.4 |
-| [Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x) | Section 3.3 | $\sim 1-100$ (See $C_\mathrm{\rho, \, eff}$ in Fig. 7 and 8) | -- |
+| [Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x) | Section 3.3 | $\sim 1-300$ (See $C_n$ in Fig. 7 and 8) | -- |
 | [Davé2016](https://doi.org/10.1093/mnras/stw1862) | Section 2.3 | $30$ | Section 2.10 |
 | [Trayford2026](https://doi.org/10.1093/mnras/staf2040) | Section 3.8 | $1$ to $100$ (density-dependent) | Section 2.5 |
 
-We adopt $C_\rho = 100$, as we find that $C_\rho \gtrsim 100$ is required to form a disk in our cosmological simulations that uses the level 4 initial conditions of the Auriga project ([Grand2017](https://doi.org/10.1093/mnras/stx071)).
+In LOZ25, $C_\rho = 100$ was a calibration parameter, as it only entered the condensation rate. Now it also multiplies the dust accretion rate and sets the density of the star-forming gas (see the section Star formation), so we check that this value is consistent with the structure of the ISM. As the cells of a cosmological simulation are much larger than molecular clouds, $C_\rho$ combines two levels of unresolved structure: the contrast between the clouds and the mean density of the ISM, $\sim 30$ -- $100$ in the Milky Way ([Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69), citing pg. 29 of [Lada1999](https://scixplorer.org/abs/1999ASIC..540.....L)), and the density structure inside the clouds, with a clumping factor of $\sim 3$ -- $10$ for the lognormal density distribution of supersonic turbulence ([Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55)) that reaches $\sim 100$ -- $300$ for compressive forcing ([Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x), their Fig. 7). Their product, weighted by the mass fraction in clouds ($\sim 0.5$), gives $C_\rho \sim 50$ -- $500$. Our value is within this range, at the upper end of the values used in other simulations (table above), and places the gas of a cell with the mean density of a Milky Way-like disc ($n_\mathrm{H} \approx 0.5$ -- $1 \, \mathrm{cm^{-3}}$) at $n_\mathrm{H} \approx 50$ -- $100 \, \mathrm{cm^{-3}}$, the density of Galactic molecular clouds.
+
+This only fixes the order of magnitude of $C_\rho$. A single value for every cell is an approximation: $C_\rho$ should depend on the resolution and on the local conditions (e.g. the density-dependent values of [Trayford2026](https://doi.org/10.1093/mnras/staf2040)), and a constant clumping factor overestimates the formation of $\mathrm{H}_2$ once the gas is more than $\sim 30\%$ molecular ([Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x)).
 
 Including both corrections, the condensation time scale is
 
 $\begin{align}
-    \tau_\mathrm{cond} &= \frac{4 \, s \, a_\mathrm{eff}}{3 \, C_\rho \, \gamma \, \langle v_a \rangle \, \rho_\mathrm{cell} \, (f_d + f_d^\mathrm{eff})} \\
+    \tau_\mathrm{cond} &= \frac{4 \, s \, \bar{a}}{3 \, C_\rho \, \gamma \, \langle v_a \rangle \, \rho_\mathrm{cell} \, (f_d + f_d^\mathrm{eff})} \\
 	&= \frac{1}{C_\mathrm{cond} \, \rho_\mathrm{cell} \, (f_d + f_d^\mathrm{eff})} \, ,
 \end{align}$
 
@@ -563,7 +569,7 @@ where
 
 $\begin{equation}
     \begin{split}
-        C_\mathrm{cond} &= \frac{3 \, C_\rho \, \gamma \, \langle v_a \rangle}{4 \, s \, a_\mathrm{eff}} \\
+        C_\mathrm{cond} &= \frac{3 \, C_\rho \, \gamma \, \langle v_a \rangle}{4 \, s \, \bar{a}} \\
         &= 41.759 \, m_\mathrm{p}^{-1} \, \mathrm{Myr^{-1} \, cm^3} \, .
     \end{split}
 \end{equation}$
@@ -607,7 +613,7 @@ $\begin{equation}
     \phi(m) =
     \begin{cases}
         \dfrac{0.068}{m} \, \exp\left[ -\dfrac{(\log_{10} m - \log_{10} m_c)^2}{2 \, \sigma^2} \right] & \mathrm{for} \ m_\mathrm{low} < m \le 1 \, \mathrm{M_\odot} \, , \\[2ex]
-        0.0193 \, m^{-2.3} & \mathrm{for} \ 1 \, \mathrm{M_\odot} < m \le m_\mathrm{high} \, ,
+        0.0193 \, m^{-2.3} & \mathrm{for} \ 1 \, \mathrm{M_\odot} < m \le m_\mathrm{max} \, ,
     \end{cases}
 \end{equation}$
 
@@ -617,7 +623,7 @@ $\begin{align}
     \sigma &= 0.69 \, , \\
     m_c &= 0.079 \, \mathrm{M_\odot} \, , \\
     m_\mathrm{low} &= 0.15 \, \mathrm{M_\odot} \, , \\
-    m_\mathrm{high} &= 100 \, \mathrm{M_\odot} \, .
+    m_\mathrm{max} &= 100 \, \mathrm{M_\odot} \, .
 \end{align}$
 
 With these amplitudes, $\phi(m)$ has a small jump at $1 \, \mathrm{M_\odot}$, where the log-normal part gives $0.0190$ and the power law $0.0193$ (a difference below $2\%$). Notice also that eq. A4 of [Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) is printed with $\log m + \log 0.079$, which is a typo, as it would put the peak of the log-normal part at $12.7 \, \mathrm{M_\odot}$.
@@ -625,7 +631,7 @@ With these amplitudes, $\phi(m)$ has a small jump at $1 \, \mathrm{M_\odot}$, wh
 The overall amplitude is irrelevant, because every quantity we derive from $\phi(m)$ is divided by the total mass of the stellar population
 
 $\begin{equation}
-    M = \int_{m_\mathrm{low}}^{m_\mathrm{high}} m \, \phi(m) \, \mathrm{d}m \, ,
+    M = \int_{m_\mathrm{low}}^{m_\mathrm{max}} m \, \phi(m) \, \mathrm{d}m \, ,
 \end{equation}$
 
 as in [Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) (eq. A5), where the IMF is normalized to a total mass of $1 \, \mathrm{M_\odot}$.
@@ -716,16 +722,16 @@ where $\dot{N}_\mathrm{diss}$ is the number of photodissociating photons produce
 
 The exponential attenuation terms, $1 - e^{-\tau}$, represent the probability that a photon is absorbed in the cell and thus can contribute to dissociation or ionization event. In an optically thick regime, nearly all photons interact, whereas in an optically thin medium, most photons escape without interaction.
 
-The optical depth $\tau$ depends on the number density of the absorbing species ($n$), the interaction cross-section ($\sigma$), and the characteristic path length through the gas cell ($h$)
+The optical depth $\tau$ depends on the number density of the absorbing species ($n$), the interaction cross-section ($\sigma$), and the characteristic path length through the gas cell ($l_c$)
 
 $\begin{equation}
-    \tau = n \, \sigma \, h \, .
+    \tau = n \, \sigma \, l_c \, .
 \end{equation}$
 
 Then, the optical depth for ionizing photons is given by
 
 $\begin{equation}
-    \tau_\mathrm{ion} = \left(\frac{f_a \, \rho_\mathrm{cell}}{m_\mathrm{p}}\right) \sigma_\mathrm{ion} \, h \, ,
+    \tau_\mathrm{ion} = \left(\frac{f_a \, \rho_\mathrm{cell}}{m_\mathrm{p}}\right) \sigma_\mathrm{ion} \, l_c \, ,
 \end{equation}$
 
 where $\sigma_\mathrm{ion}$ is the hydrogen photoionization cross-section at the Lyman limit, given by (Table 2 of [Hirashita2002](https://doi.org/10.1046/j.1365-8711.2002.05968.x))
@@ -734,7 +740,7 @@ $\begin{equation}
     \sigma_\mathrm{ion} = 6.3 \times 10^{-18} \, \mathrm{cm^2} \, .
 \end{equation}$
 
-So, $\tau_\mathrm{ion} = C_\mathrm{\tau ion} \, f_a \, \rho_\mathrm{cell} \, h$, with
+So, $\tau_\mathrm{ion} = C_\mathrm{\tau ion} \, f_a \, \rho_\mathrm{cell} \, l_c$, with
 
 $\begin{equation}
     C_\mathrm{\tau ion} = \frac{\sigma_\mathrm{ion}}{m_\mathrm{p}} = 6.3 \times 10^{-18} \, m_\mathrm{p}^{-1} \, \mathrm{cm^2} \, .
@@ -743,7 +749,7 @@ $\begin{equation}
 The corresponding optical depth for dissociation is
 
 $\begin{equation}
-    \tau_\mathrm{diss} = \left(\frac{f_m \, \rho_\mathrm{cell}}{2 \, m_\mathrm{p}}\right) \sigma_\mathrm{diss,eff} \, h \, ,
+    \tau_\mathrm{diss} = \left(\frac{f_m \, \rho_\mathrm{cell}}{2 \, m_\mathrm{p}}\right) \sigma_\mathrm{diss,eff} \, l_c \, ,
 \end{equation}$
 
 where the factor of 2 accounts for the two protons in each $\mathrm{H}_2$ molecule, and we use the effective cross-section $\sigma_\mathrm{diss,eff}$ (eq. 22 in [Nickerson2018](https://doi.org/10.1093/mnras/sty1556))
@@ -752,7 +758,7 @@ $\begin{equation}
     \sigma_\mathrm{diss,eff} = 2.1 \times 10^{-19} \, \mathrm{cm^2} \, .
 \end{equation}$
 
-So, $\tau_\mathrm{diss} = C_\mathrm{\tau diss} \, f_m \, \rho_\mathrm{cell} \, h$, with
+So, $\tau_\mathrm{diss} = C_\mathrm{\tau diss} \, f_m \, \rho_\mathrm{cell} \, l_c$, with
 
 $\begin{equation}
     C_\mathrm{\tau diss} = \frac{\sigma_\mathrm{diss,eff}}{2 \, m_\mathrm{p}} = 1.05 \times 10^{-19} \, m_\mathrm{p}^{-1} \, \mathrm{cm^2} \, .
@@ -938,7 +944,7 @@ where $L_\lambda(t', Z)$ is the luminosity per unit of wavelength of a stellar p
 
 The luminosity depends not only on the age and metallicity of the population, but also on the initial mass function (IMF), so in principle for each IMF, $t'$, and $Z$ we have a function of luminosity versus $\lambda$.
 
-Using the values from $\texttt{HR-pypopstar}$ ([Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969)) we compute a table of $Q$ for the IMF of [Chabrier2003](https://doi.org/10.1086/374879) (see the section Initial Mass Function), four metallicities ($0.004$, $0.008$, $0.02$, and $0.05$) and more than a hundred ages ranging from $0.1 \, \mathrm{Myr}$ to $15 \, \mathrm{Gyr}$. We use the total (stellar + nebular) SEDs. The nebular continuum contributes less than $10^{-5}$ of the photons in both bands, so the total and the stellar SEDs give the same $Q$.
+Using the values from $\texttt{HR-pyPopStar}$ ([Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969)) we compute a table of $Q$ for the IMF of [Chabrier2003](https://doi.org/10.1086/374879) (see the section Initial Mass Function), four metallicities ($0.004$, $0.008$, $0.02$, and $0.05$) and more than a hundred ages ranging from $0.1 \, \mathrm{Myr}$ to $15 \, \mathrm{Gyr}$. We use the total (stellar + nebular) SEDs. The nebular continuum contributes less than $10^{-5}$ of the photons in both bands, so the total and the stellar SEDs give the same $Q$.
 """
   ╠═╡ =#
 
@@ -1229,10 +1235,10 @@ let
 	high_Z = round.(compute_η(15000.0, 0.2); sigdigits=5)
 
 	println("η_diss(Z = 0.0) = $(low_Z[1])")
-	println("η_diss(Z = 0.1) = $(high_Z[1])")
+	println("η_diss(Z = 0.2) = $(high_Z[1])")
 	println()
 	println("η_ion(Z = 0.0) = $(low_Z[2])")
-	println("η_ion(Z = 0.1) = $(high_Z[2])")
+	println("η_ion(Z = 0.2) = $(high_Z[2])")
 end
   ╠═╡ =#
 
@@ -1301,7 +1307,7 @@ $\begin{equation}
     \rho_{d, \mathrm{X}} = \frac{m_\mathrm{X}}{f_\mathrm{X}} \, (1 - \xi_\mathrm{X}) \left( \mathrm{\frac{X}{H}} \right)_{\!\odot} n_\mathrm{H} \, ,
 \end{equation}$
 
-where $(\mathrm{X/H})_\odot$ is the solar abundance of $\mathrm{X}$ (by number), $m_\mathrm{X}$ its atomic mass, $f_\mathrm{X}$ the mass fraction of $\mathrm{X}$ in the grains, and $\xi_\mathrm{X}$ the fraction of $\mathrm{X}$ that remains in the gas phase, so $1 - \xi_\mathrm{X}$ is the fraction locked in dust. The values are ([Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x), Table 1, with the abundances and masses from [Cox2002](https://doi.org/10.1007/978-1-4612-1186-0))
+where $(\mathrm{X/H})_\odot$ is the solar abundance of $\mathrm{X}$ (by number), $m_\mathrm{X}$ its atomic mass, $f_\mathrm{X}$ the mass fraction of $\mathrm{X}$ in the grains, and $\xi_\mathrm{X}$ the fraction of $\mathrm{X}$ that remains in the gas phase, so $1 - \xi_\mathrm{X}$ is the fraction locked in dust. The values are ([Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x), Table 1, with the abundances and masses from [Cox2000](https://doi.org/10.1007/978-1-4612-1186-0))
 
 | Species | $\mathrm{X}$ | $f_\mathrm{X}$ | $m_\mathrm{X} \, [\mathrm{u}]$ | $(\mathrm{X/H})_\odot$ | $\xi_\mathrm{X}$ |
 | :----: | :----: | :----: | :----: | :----: | :----: |
@@ -1314,7 +1320,7 @@ $\begin{equation}
     \mathcal{D}_\mathrm{ref} = \frac{\rho_d}{m_\mathrm{p} \, n_\mathrm{H}} = c_\mathrm{Si} \, \frac{m_\mathrm{Si}}{m_\mathrm{p}} \left( \mathrm{\frac{Si}{H}} \right)_{\!\odot} + c_\mathrm{C} \, \frac{m_\mathrm{C}}{m_\mathrm{p}} \left( \mathrm{\frac{C}{H}} \right)_{\!\odot} = 8.15 \times 10^{-3} \, ,
 \end{equation}$
 
-i.e. $1.36 \times 10^{-26} \, \mathrm{g}$ of dust per hydrogen nucleus. Identifying this value with the dust abundance behind $\sigma_{d,\mathrm{eff}}$ is our assumption, which links the two works. The solar-metallicity gas of [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) has the dust of the Milky Way, and the grains of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) reproduce its extinction.
+i.e. $1.36 \times 10^{-26} \, \mathrm{g}$ of dust per hydrogen nucleus. Here we keep the solar abundances of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x), and not those of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222) used elsewhere in the model, because the depletions $\xi_\mathrm{X}$ were chosen with them, so it is the product $(1 - \xi_\mathrm{X}) \, (\mathrm{X/H})_\odot$ that reproduces the extinction curve. Identifying this value with the dust abundance behind $\sigma_{d,\mathrm{eff}}$ is our assumption, which links the two works. The solar-metallicity gas of [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) has the dust of the Milky Way, and the grains of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) reproduce its extinction.
 
 The corresponding opacity is
 
@@ -1422,7 +1428,7 @@ i.e. $L_\mathrm{sh} = 89.5 \, \mathrm{pc}$ for $\rho_\mathrm{cell} = 1 \, m_\mat
 
 With a constant sound speed the column densities scale as $N \propto \rho_\mathrm{cell}^{1/2}$, close to the scaling $N \propto n_\mathrm{H}^{0.42}$ that [Safranek-Shrader2017](https://doi.org/10.1093/mnras/stw2647) find with ray tracing (their eq. 29).
 
-The optical depths $\tau_\mathrm{ion}$ and $\tau_\mathrm{diss}$ used for $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$ (see the section Photodissociation and photoionization) answer a different question than the shielding factors. They set the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, $1 - e^{-\tau}$. As the cell is the control volume of our equations, the relevant path length is set by its geometry, so for these optical depths we keep the cell size $h = 2 \, (3 \, V_\mathrm{cell} / 4 \pi)^{1/3}$ as the length scale. The figure below illustrates the difference between the two lengths.
+The optical depths $\tau_\mathrm{ion}$ and $\tau_\mathrm{diss}$ used for $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$ (see the section Photodissociation and photoionization) answer a different question than the shielding factors. They set the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, $1 - e^{-\tau}$. As the cell is the control volume of our equations, the relevant path length is set by its geometry, so for these optical depths we keep the cell size $l_c = 2 \, (3 \, V_\mathrm{cell} / 4 \pi)^{1/3}$ as the length scale. The figure below illustrates the difference between the two lengths.
 """
   ╠═╡ =#
 
@@ -1444,10 +1450,10 @@ TikzPictures.TikzPicture(
 		    \draw[c_diss, thick, densely dashed, -{Stealth[length=4pt]}] (55:0.3) -- (55:2.75);
 		    \node[anchor=west] at (55:2.8) {escapes};
 		    % Cell size
-		    \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}] (-2.1, -2.45) -- node[below] {$h$} (2.1, -2.45);
+		    \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}] (-2.1, -2.45) -- node[below] {$l_c$} (2.1, -2.45);
 		    \draw[densely dotted] (-2.1, 0) -- (-2.1, -2.45);
 		    \draw[densely dotted] (2.1, 0) -- (2.1, -2.45);
-		    \node[align=center] at (0, 3.05) {Stellar photons absorbed\\in the cell: $1 - e^{-\tau}$, with $\tau = n \, \sigma \, h$};
+		    \node[align=center] at (0, 3.05) {Stellar photons absorbed\\in the cell: $1 - e^{-\tau}$, with $\tau = n \, \sigma \, l_c$};
 		\end{scope}
 
 		% Right: shielding of the cold gas
@@ -1467,7 +1473,7 @@ TikzPictures.TikzPicture(
 		    \node[align=center, anchor=east] at (-3.95, 0) {stars and\\backgrounds};
 		    % Shielding length
 		    \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}] (-2.6, -1.45) -- node[below] {$L_\mathrm{sh}$} (1.0, -1.45);
-		    \node at (-0.8, 1.4) {dust and H$_2$};
+		    \node at (-0.8, 1.4) {dust and $\mathrm{H}_2$};
 		    \node[align=center] at (-0.8, 3.05) {Radiation transmitted to the gas:\\$S_d$ (ionizing) and $S_d \, S_{\mathrm{H}_2}$ (dissociating)};
 		\end{scope}
 	""",
@@ -1483,7 +1489,7 @@ TikzPictures.TikzPicture(
 # ╠═╡ skip_as_script = true
 #=╠═╡
 md"""
-On the left, the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, which sets $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$, is computed with the cell size, $h$. On the right, the attenuation of the radiation (from the stars and from the backgrounds) by the dust and the molecular gas that surround the cold gas, which sets $S_d$ and $S_{\mathrm{H}_2}$, is computed with the shielding length, $L_\mathrm{sh}$. The arrows are the ionizing and dissociating photons, with the colors of photoionization and photodissociation in the overview diagrams. The diagrams are not to scale.
+On the left, the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, which sets $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$, is computed with the cell size, $l_c$. On the right, the attenuation of the radiation (from the stars and from the backgrounds) by the dust and the molecular gas that surround the cold gas, which sets $S_d$ and $S_{\mathrm{H}_2}$, is computed with the shielding length, $L_\mathrm{sh}$. The arrows are the ionizing and dissociating photons, with the colors of photoionization and photodissociation in the overview diagrams. The diagrams are not to scale.
 """
   ╠═╡ =#
 
@@ -1544,7 +1550,7 @@ end
 #####################################################################################
 # Shielding length for ρ_cell = 1 mp cm^-3
 #####################################################################################
-println("Lsh(1 mp cm^-3) = $(round(u"pc", L_sh(1.0) * u"cm"; sigdigits=3))")
+println("Lsh(ρ=1 mp cm^-3) = $(round(u"pc", L_sh(1.0) * u"cm"; sigdigits=3))")
   ╠═╡ =#
 
 # ╔═╡ aaba63dd-8fc3-405d-ad19-8e8368e70019
@@ -1649,7 +1655,7 @@ $\begin{equation}
 	\Gamma_\mathrm{LWB}(z) = (1.38 \times 10^{-12} \, \mathrm{s^{-1}}) \, J_{21}(z) \, .
 \end{equation}$
 
-Now, If we want to consider the shielding effects of dust and the self-shielding of molecular hydrogen we simply add the terms $S_d \, S_{\mathrm{H}_2}$ previously computed
+Now, if we want to consider the shielding effects of dust and the self-shielding of molecular hydrogen we simply add the terms $S_d \, S_{\mathrm{H}_2}$ previously computed
 
 $\begin{equation}
 	\left. \frac{\mathrm{d}}{\mathrm{d}t} f_m(t)\right|_{\mathrm{LWB}} = \left. -\frac{\mathrm{d}}{\mathrm{d}t} f_a(t)\right|_{\mathrm{LWB}} = -f_m(t) \, S_d \, S_{\mathrm{H}_2} \, \Gamma_\mathrm{LWB} \, .
@@ -1737,17 +1743,17 @@ Although more accurate treatments avoid the IRA by considering stellar lifetimes
 The recycled mass fraction $R$ can be computed using a stellar yield model, which specifies the mass of each element ejected by stars of different initial masses. Mathematically,
 
 $\begin{equation}
-	R = \dfrac{\int_{m_\mathrm{ir}}^{m_\mathrm{high}} (m - m_\mathrm{rem}(m)) \, \phi(m) \, \mathrm{d}m}{\int_{m_\mathrm{low}}^{m_\mathrm{high}} m \, \phi(m) \, \mathrm{d}m} \, ,
+	R = \dfrac{\int_{m_\mathrm{ir}}^{m_\mathrm{max}} (m - m_\mathrm{rem}(m)) \, \phi(m) \, \mathrm{d}m}{\int_{m_\mathrm{low}}^{m_\mathrm{max}} m \, \phi(m) \, \mathrm{d}m} \, ,
 \end{equation}$
 
-where $\phi(m)$ is the IMF, $m_\mathrm{rem}(m)$ is the remnant mass for a star of mass $m$, $m_\mathrm{low}$ and $m_\mathrm{high}$ define the full mass range of the IMF, and $m_\mathrm{ir}$ is the mass threshold above which the IRA applies.
+where $\phi(m)$ is the IMF, $m_\mathrm{rem}(m)$ is the remnant mass for a star of mass $m$, $m_\mathrm{low}$ and $m_\mathrm{max}$ define the full mass range of the IMF, and $m_\mathrm{ir}$ is the mass threshold above which the IRA applies.
 
 The denominator represents the total mass of the stellar population and acts as a normalization factor for the IMF.
 
 Similarly, the metal yield of the recycled gas is given by
 
 $\begin{equation}
-	Z_\mathrm{SN} = \dfrac{\int_{m_\mathrm{ir}}^{m_\mathrm{high}} m \, p_Z \, \phi(m) \, \mathrm{d}m}{\int_{m_\mathrm{ir}}^{m_\mathrm{high}} (m - m_\mathrm{rem}(m)) \, \phi(m) \, \mathrm{d}m} \, ,
+	Z_\mathrm{SN} = \dfrac{\int_{m_\mathrm{ir}}^{m_\mathrm{max}} m \, p_Z \, \phi(m) \, \mathrm{d}m}{\int_{m_\mathrm{ir}}^{m_\mathrm{max}} (m - m_\mathrm{rem}(m)) \, \phi(m) \, \mathrm{d}m} \, ,
 \end{equation}$
 
 where $p_Z(m)$ is the fraction of the stellar mass returned as metals. The metals ejected by a star have two contributions, the metals synthesized during its evolution and those already present in the gas from which it formed (eqs. 1 and 2 of [Mollá2015](https://doi.org/10.1093/mnras/stv1102)),
@@ -1765,9 +1771,9 @@ We use the mass limits:
 
 *  $m_\mathrm{low} = 0.15 \, \mathrm{M_\odot}$ (lower limit of the IMF of $\texttt{HR-pyPopStar}$),
 *  $m_\mathrm{ir} = 8 \, \mathrm{M_\odot}$ (approximate threshold for core-collapse supernovae, $\texttt{SNII\_MinMass\_Msun}$ in $\texttt{AREPO}$),
-*  $m_\mathrm{high} = 100 \, \mathrm{M_\odot}$ (upper limit of the IMF, the same in $\texttt{HR-pyPopStar}$).
+*  $m_\mathrm{max} = 100 \, \mathrm{M_\odot}$ (upper limit of the IMF, the same in $\texttt{HR-pyPopStar}$).
 
-[Ascasibar2015](https://doi.org/10.1093/mnras/stv098) found $R \approx 0.18$ and $Z_\mathrm{sn} \approx 0.09$, using the yield model of [Woosley1995](https://doi.org/10.2172/115557) and the IMF of [Kroupa2001](https://doi.org/10.1046/j.1365-8711.2001.04022.x), although the exact mass integration limits used were not specified.
+[Ascasibar2015](https://doi.org/10.1093/mnras/stv098) found $R \approx 0.18$ and $Z_\mathrm{SN} \approx 0.09$, using the yield model of [Woosley1995](https://doi.org/10.2172/115557) and the IMF of [Kroupa2001](https://doi.org/10.1046/j.1365-8711.2001.04022.x), although the exact mass integration limits used were not specified.
 
 To compute $R$ and $Z_\mathrm{SN}$ we use the stellar yields of [Portinari1998](https://doi.org/10.48550/arXiv.astro-ph/9711337), as compiled and discussed in [Mollá2015](https://doi.org/10.1093/mnras/stv1102).
 """
@@ -1993,7 +1999,7 @@ The main mechanisms contributing to dust destruction are sputtering, collisions 
 
 [Millan-Irigoyen2020](https://doi.org/10.1093/mnras/staa635) summarized the various physical processes responsible for dust destruction using a single effective timescale, $\tau_\mathrm{dd} \sim 0.8 - 1.8 \, \mathrm{Gyr}$.
 
-We will follow [McKinnon2016](https://doi.org/10.1093/mnras/stw253) and compute $\tau_\mathrm{dd}$ from the Taylor-von Neumann-Sedov blast wave model. Assuming that the main mechanism of dust destruction is SNII shocks. $\tau_\mathrm{dd}$ can be written as (eq. 7 in [McKinnon2016](https://doi.org/10.1093/mnras/stw253)),
+We will follow [McKinnon2016](https://doi.org/10.1093/mnras/stw253) and compute $\tau_\mathrm{dd}$ from the Taylor-von Neumann-Sedov blast wave model. Assuming that the main mechanism of dust destruction is SNII shocks, $\tau_\mathrm{dd}$ can be written as (eq. 7 in [McKinnon2016](https://doi.org/10.1093/mnras/stw253)),
 
 $\begin{equation}
 	\tau_\mathrm{dd} = \frac{M_\mathrm{cell}}{\epsilon \, \gamma \, M_s(100)} \, ,
@@ -2049,25 +2055,25 @@ of [McKee1989](https://doi.org/10.1017/S0074180900125434) (eq. 6), used in [McKi
 The SNII rate is
 
 $\begin{equation}
-	\gamma = \mathrm{SFR} \times f_\mathrm{SNII} \, ,
+	\gamma = \mathrm{SFR} \times f_\mathrm{SN} \, ,
 \end{equation}$
 
-where $\mathrm{SFR} = \psi \, M_\mathrm{cell}$ (see the section Star formation), and $f_\mathrm{SNII}$ is the number of SNII progenitors per unit stellar mass formed. It depends only on the IMF, so it is a constant of the model, and we compute it with our IMF (see the section Initial Mass Function), with SNII progenitors between $m_\mathrm{ir} = 8 \, \mathrm{M_\odot}$ and $m_\mathrm{high} = 100 \, \mathrm{M_\odot}$ (the same limits we use for $R$ and $Z_\mathrm{SN}$)
+where $\mathrm{SFR} = \psi \, M_\mathrm{cell}$ (see the section Star formation), and $f_\mathrm{SN}$ is the number of SNII progenitors per unit stellar mass formed. It depends only on the IMF, so it is a constant of the model, and we compute it with our IMF (see the section Initial Mass Function), with SNII progenitors between $m_\mathrm{ir} = 8 \, \mathrm{M_\odot}$ and $m_\mathrm{max} = 100 \, \mathrm{M_\odot}$ (the same limits we use for $R$ and $Z_\mathrm{SN}$)
 
 $\begin{equation}
-	f_\mathrm{SNII} = \frac{\int_{m_\mathrm{ir}}^{m_\mathrm{high}} \phi(m) \, \mathrm{d}m}{\int_{m_\mathrm{low}}^{m_\mathrm{high}} m \, \phi(m) \, \mathrm{d}m} = 0.0124 \, \mathrm{M_\odot^{-1}} \, .
+	f_\mathrm{SN} = \frac{\int_{m_\mathrm{ir}}^{m_\mathrm{max}} \phi(m) \, \mathrm{d}m}{\int_{m_\mathrm{low}}^{m_\mathrm{max}} m \, \phi(m) \, \mathrm{d}m} = 0.0124 \, \mathrm{M_\odot^{-1}} \, .
 \end{equation}$
 
 So, $\tau_\mathrm{dd}$ is
 
 $\begin{equation}
-	\tau_\mathrm{dd} = \frac{1}{\epsilon \, M_s \, f_\mathrm{SNII} \, \psi} = \frac{1}{C_\mathrm{dd} \, \psi} \, ,
+	\tau_\mathrm{dd} = \frac{1}{\epsilon \, M_s \, f_\mathrm{SN} \, \psi} = \frac{1}{C_\mathrm{dd} \, \psi} \, ,
 \end{equation}$
 
 where we have defined the constant
 
 $\begin{align}
-	C_\mathrm{dd} &= \epsilon \, M_s \, f_\mathrm{SNII} \\
+	C_\mathrm{dd} &= \epsilon \, M_s \, f_\mathrm{SN} \\
 	&= 9.2 \, .
 \end{align}$
 """
@@ -2290,7 +2296,7 @@ We adopt models C and F of [Hirashita2011](https://doi.org/10.1111/j.1365-2966.2
 $\begin{equation}
 	\bar{a} = \frac{\langle a^3 \rangle_0}{\langle a^2 \rangle_0} = \sqrt{a_\mathrm{min} \, a_\mathrm{max}} = 0.0158 \, \mathrm{\mu m} \, ,
 \end{equation}$
-the same value $a_\mathrm{eff}$ we use for the condensation of molecular hydrogen.
+the same value $\bar{a}$ we use for the condensation of molecular hydrogen.
 
 #### From the grain species to a single dust component
 
@@ -2370,6 +2376,14 @@ $\begin{equation}
 \end{equation}$
 
 where $\tau_\mathrm{da}$ is the dust accretion time scale, defined by this expression.
+
+#### Clumping factor
+
+The time scale $\tau_\mathrm{dg}$ above is evaluated at the mean density of the cell, through $n_\mathrm{X,tot} = Z_\mathrm{X} \, \rho_\mathrm{cell} / m_\mathrm{X}$. But accretion is the collision of gas-phase atoms with grains, so its rate per unit volume is proportional to $n_\mathrm{X} \, N_\mathrm{X}$, and both densities scale with the local gas density. The rate per unit volume is then proportional to $\rho^2$, as noted by [Hirashita1999](https://scixplorer.org/abs/1999A&A...344L..87H) (the efficiency of accretion is proportional to the square of the gas density, which is why only the cold phase is considered). This is the same argument we use for the condensation of $\mathrm{H}_2$ (see the section Condensation): averaged over a cell with unresolved density fluctuations, the rate is $C_\rho$ times the one evaluated at $\rho_\mathrm{cell}$, i.e. $1 / \tau_\mathrm{dg} \rightarrow C_\rho / \tau_\mathrm{dg}$.
+
+Moreover, both processes happen in the same gas. The accretion term already assumes cold neutral gas as it uses the factor $f_a + f_m$, a gas temperature $T = 100 \, \mathrm{K}$, and the sticking coefficient of that gas on $10 \, \mathrm{K}$ grains (see below). A single sub-resolution density distribution must apply to both processes.
+
+From here on, $\tau_\mathrm{dg}$ includes the factor $C_\rho$.
 
 #### Grain properties
 
@@ -2499,15 +2513,21 @@ $\begin{equation}
 where
 
 $\begin{equation}
-	C_\mathrm{dg} = \sum_\mathrm{X} w_\mathrm{X} \, C_\mathrm{acc,X} \, Z_\mathrm{X} \, , \qquad C_\mathrm{acc,X} = \frac{3 \, S}{\bar{a} \, f_\mathrm{X} \, s_\mathrm{X}} \left( \frac{k \, T}{2 \, \pi \, m_\mathrm{X}} \right)^{\!1/2} \, ,
+	C_\mathrm{dg} = \sum_\mathrm{X} w_\mathrm{X} \, C_\mathrm{acc,X} \, Z_\mathrm{X} \, , \qquad C_\mathrm{acc,X} = \frac{3 \, C_\rho \, S}{\bar{a} \, f_\mathrm{X} \, s_\mathrm{X}} \left( \frac{k \, T}{2 \, \pi \, m_\mathrm{X}} \right)^{\!1/2} \, ,
 \end{equation}$
 
 with
 
 $\begin{align}
-	C_\mathrm{acc,Si} &= 0.4940 \, m_\mathrm{p}^{-1} \, \mathrm{Myr^{-1} \, cm^3} \, , \\
-	C_\mathrm{acc,C} &= 0.1832 \, m_\mathrm{p}^{-1} \, \mathrm{Myr^{-1} \, cm^3} \, .
+	C_\mathrm{acc,Si} &= 49.40 \, m_\mathrm{p}^{-1} \, \mathrm{Myr^{-1} \, cm^3} \, , \\
+	C_\mathrm{acc,C} &= 18.32 \, m_\mathrm{p}^{-1} \, \mathrm{Myr^{-1} \, cm^3} \, .
 \end{align}$
+
+For $Z = Z_\odot = 0.0127$ (the solar metallicity of $\texttt{AREPO}$) and the solar abundance pattern of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222) scaled to this metallicity,
+
+$\begin{equation}
+	\tau_\mathrm{dg} \simeq 29 \, \mathrm{Myr} \left(\frac{\rho_\mathrm{cell}}{1 \, m_\mathrm{p} \, \mathrm{cm^{-3}}}\right)^{\!-1} .
+\end{equation}$
 
 Unlike the other constants of the model, $C_\mathrm{dg}$ depends on the cell, through the abundances $Z_\mathrm{Si}$ and $Z_\mathrm{C}$ (which also set the weights $w_\mathrm{X}$), so it is computed at the start of each integration.
 
@@ -2702,32 +2722,60 @@ with $x$ and $y_\mathrm{HII}$ clamped to $[0, 1]$. As we do not follow helium (s
 
 $\begin{align}
     f_i(0) &= (1 - Z) \, f_i^\mathrm{gas} \, , \\
-    f_a(0) &= (1 - Z) \, f_n^\mathrm{gas} \, , \\
-    f_m(0) &= 0 \, , \\
+    f_m(0) &= (1 - Z) \, \min(f_\mathrm{mol}, f_n^\mathrm{gas}) \, , \\
+    f_a(0) &= (1 - Z) \, f_n^\mathrm{gas} - f_m(0) \, , \\
     f_s(0) &= 0 \, , \\
     f_Z(0) &= Z - f_d(0) \, ,
 \end{align}$
 
-where $f_d(0)$ is given in the next section. All the neutral gas starts as atomic, and the molecular gas forms during the integration. As $f_i^\mathrm{gas} + f_n^\mathrm{gas} = 1$, the fractions add up to one.
+where $f_\mathrm{mol}$ is the molecular fraction of the hydrogen gas carried over from the previous integration of the cell (see below), and $f_d(0)$ is given in the next section. The neutral gas that is not molecular starts as atomic. As $f_i^\mathrm{gas} + f_n^\mathrm{gas} = 1$, the fractions add up to one.
+
+### Molecular gas carried between integrations
+
+In LOZ25 the molecular fraction was reset to zero every time a cell entered the model. That makes the molecular gas depend on the time step. In the model, $\mathrm{H}_2$ forms on the time scale $\tau_\mathrm{cond} \simeq 5 \, \mathrm{Myr} \, (\rho_\mathrm{cell} / 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}})^{-1}$ for $f_d \approx 0.005$ (see the section Condensation). Integration times are $\ll 10 \, \mathrm{Myr}$, so with a reset a cell can only reach very low values of $f_m$. On the other hand, molecular clouds survive for $\sim 30 \, \mathrm{Myr}$ ([Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69)), much longer than a time step, and time-dependent $\mathrm{H}_2$ models evolve the molecular abundance of every resolution element continuously ([Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55), [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x)). As our model only integrates star-forming cells, carrying the molecular gas from one integration to the next is the closest equivalent.
+
+The molecular gas follows the same rule as the dust (see the section Cells that enter the model more than once): what the model stores at the end of an integration persists, and between integrations it only evolves through the sinks of the model that do not need local star formation. Outside the model the cell is not star-forming, so there is no condensation and all the terms proportional to $\psi$ vanish. The only remaining sink of $\mathrm{H}_2$ is the photodissociation by the LWB. If the previous integration of the cell started at scale factor $a'$ and lasted $\Delta t'$, the time the cell spent outside the model is
+
+$\begin{equation}
+	t_\mathrm{gap} = \max(0, t_\mathrm{el} - \Delta t') \, ,
+\end{equation}$
+
+where $t_\mathrm{el}$ is the time elapsed since $a'$. For a cell integrated in consecutive time steps $t_\mathrm{gap} = 0$. The fraction of the molecular gas that survives the gap is
+
+$\begin{equation}
+	s = \exp(-k_\mathrm{LW} \, t_\mathrm{gap}) \, , \qquad k_\mathrm{LW} = S_d(f_d', \rho') \, S_{\mathrm{H}_2}(f_m', \rho') \, \Gamma_\mathrm{LWB}' \, ,
+\end{equation}$
+
+where $S_d$ and $S_{\mathrm{H}_2}$ are the dust shielding and the molecular self-shielding of the ODEs (see the section Shielding), evaluated with the final fractions $f_m'$ and $f_d'$ of the previous integration (clamped at $0$), its cell density $\rho'$, and its LWB rate $\Gamma_\mathrm{LWB}'$. The carried quantity is the molecular share of all the hydrogen gas,
+
+$\begin{equation}
+	f_\mathrm{mol} = s \, \min\!\left(1, \max\!\left(0, \frac{f_m'}{f_i' + f_a' + f_m'}\right)\right) \, ,
+\end{equation}$
+
+and $f_\mathrm{mol} = 0$ the first time a cell enters the model.
+
+This is an approximation in several ways. The rate is evaluated with the state at the end of the previous integration, the densest and best-shielded state of the gap (the cell has since left the star-forming regime), so the photodissociation by the LWB is underestimated, while ignoring the formation of $\mathrm{H}_2$ during the gap goes the other way. More importantly, the model does not include the destruction of $\mathrm{H}_2$ in gas heated by feedback, which means that a cell that leaves the model because it was heated, and cools back after a short gap, can keep molecular gas that it would have lost.
+
+Unlike the molecular gas, the dust is carried without decay, as its only sink in the model, the destruction by SN shocks ($C_\mathrm{dd} \, f_d \, \psi$), needs local star formation, and its time scales are much longer (see the section Cells that enter the model more than once).
 
 ### Dust initial condition
 
 Following eqs. 17 and 18 of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x), the initial mass density of a grain species with key element $\mathrm{X}$ (Si for silicate, C for graphite) is
 
 $\begin{equation}
-	\rho_{d,\mathrm{X}}(0) = \frac{m_\mathrm{X}}{f_\mathrm{X}} \, (1 - \xi_\mathrm{X}) \, n_\mathrm{X}^\mathrm{tot} \, ,
+	\rho_{d,\mathrm{X}}(0) = \frac{m_\mathrm{X}}{f_\mathrm{X}} \, (1 - \xi_\mathrm{X}) \, n_\mathrm{X,tot} \, ,
 \end{equation}$
 
-where $f_\mathrm{X}$ is the mass fraction of element $\mathrm{X}$ in the grain material, $m_\mathrm{X}$ is the atomic mass of $\mathrm{X}$, $n_\mathrm{X}^\mathrm{tot}$ is the number density of $\mathrm{X}$ in both gas and dust, and $\xi_\mathrm{X}$ is the fraction of $\mathrm{X}$ in the gas phase
+where $f_\mathrm{X}$ is the mass fraction of element $\mathrm{X}$ in the grain material, $m_\mathrm{X}$ is the atomic mass of $\mathrm{X}$, $n_\mathrm{X,tot}$ is the number density of $\mathrm{X}$ in both gas and dust, and $\xi_\mathrm{X}$ is the fraction of $\mathrm{X}$ in the gas phase
 
 $\begin{equation}
-	\xi_\mathrm{X} = \frac{n_\mathrm{X}^\mathrm{gas}}{n_\mathrm{X}^\mathrm{tot}} \, .
+	\xi_\mathrm{X} = \frac{n_\mathrm{X}^\mathrm{gas}}{n_\mathrm{X,tot}} \, .
 \end{equation}$
 
-[Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) closes this expression with $n_\mathrm{X}^\mathrm{tot} = (Z / Z_\odot) \, (\mathrm{X/H})_\odot \, n_\mathrm{H}$ (eq. 17), which assumes a solar abundance pattern. Instead, $\texttt{AREPO}$ tracks the mass of nine elements in each cell (H, He, C, N, O, Ne, Mg, Si, and Fe; [McKinnon2017](https://doi.org/10.1093/mnras/stx467)), so we can use the cell abundances directly
+[Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) closes this expression with $n_\mathrm{X,tot} = (Z / Z_\odot) \, (\mathrm{X/H})_\odot \, n_\mathrm{H}$ (eq. 17), which assumes a solar abundance pattern. Instead, $\texttt{AREPO}$ tracks the mass of nine elements in each cell (H, He, C, N, O, Ne, Mg, Si, and Fe; [McKinnon2017](https://doi.org/10.1093/mnras/stx467)), so we can use the cell abundances directly
 
 $\begin{equation}
-	m_\mathrm{X} \, n_\mathrm{X}^\mathrm{tot} = Z_\mathrm{X} \, \rho_\mathrm{cell} \, ,
+	m_\mathrm{X} \, n_\mathrm{X,tot} = Z_\mathrm{X} \, \rho_\mathrm{cell} \, ,
 \end{equation}$
 
 where $Z_\mathrm{X} = M_\mathrm{X} / M_\mathrm{cell}$ is the mass fraction of element $\mathrm{X}$ (gas + dust). Silicate and graphite are separate mass reservoirs, so their contributions are summed, and the initial dust fraction is
@@ -2756,14 +2804,14 @@ where $f_\mathrm{Si} = 0.166$ corresponds to the composition $\mathrm{Mg_{1.1} F
 Dust can grow until all the key elements are in grains ($\xi_\mathrm{X} = 0$), so the maximum dust fraction is
 
 $\begin{equation}
-	f_d^\mathrm{max} = \min\left( \frac{Z_\mathrm{Si}}{f_\mathrm{Si}} + \frac{Z_\mathrm{C}}{f_\mathrm{C}}, Z \right) \, ,
+	f_d^\mathrm{max} = \min\!\left( \frac{Z_\mathrm{Si}}{f_\mathrm{Si}} + \frac{Z_\mathrm{C}}{f_\mathrm{C}}, Z \right) \, ,
 \end{equation}$
 
 where the cap at $Z$ only matters for unrealistic abundance patterns, and guarantees $f_Z \geq 0$. For the present-day solar photosphere of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222), $f_d^\mathrm{max} / Z = 0.476$, which means that dust can lock at most about half of the metals, because most of the oxygen and elements such as N and Ne do not condense into silicate or graphite grains. For cells without Si and C, $f_d^\mathrm{max} = 0$, so there is no dust and no accretion.
 
 #### Cells that enter the model more than once
 
-After an integration, the stochastic star formation of $\texttt{AREPO}$ may keep a cell as gas, and the cell can enter the model again. The gas phases, the stars, and the metallicity are always reset from the current state of the cell in $\texttt{AREPO}$, so the model remains a closed box that, given the state of a cell, returns its SFR and the fraction of each component. The exception is the dust, because its time scales (accretion and destruction, see the section Dust creation) are much longer than the integration time, so resetting it at every entry would erase its evolution. At the end of each integration, we store the final fractions of dust and metals of the cell, $f_d$ and $f_Z$, and the next time the cell enters the model we compute from them the dust-to-metal ratio of the previous integration,
+After an integration, the stochastic star formation of $\texttt{AREPO}$ may keep a cell as gas, and the cell can enter the model again. The ionized and atomic gas, the stars, and the metallicity are always reset from the current state of the cell in $\texttt{AREPO}$. The exceptions are the molecular gas (see the section Molecular gas carried between integrations) and the dust, because its time scales (accretion and destruction, see the section Dust creation) are much longer than the integration time, so resetting it at every entry would erase its evolution. At the end of each integration, we store the final fractions of dust and metals of the cell, $f_d$ and $f_Z$, and the next time the cell enters the model we compute from them the dust-to-metal ratio of the previous integration,
 
 $\begin{equation}
 	\mathrm{DZ} = \frac{f_d}{f_Z + f_d} \, ,
@@ -2864,7 +2912,7 @@ begin
 	# Effective grain radius ⟨a³⟩/⟨a²⟩
     const a_eff = 0.0158u"μm"
 
-    # Recombination coefficient (γ) times
+    # Fraction of atoms striking a grain that form a molecule (γ) times
 	# the average thermal velocity of hydrogen atoms (⟨va⟩)
 	const γva = 5.0e4u"cm * s^-1"
 
@@ -2886,6 +2934,27 @@ begin
 
 	# Condensation time-scale
 	τ_cond(ρc, fd) = 1.0 / (c_cond * ρc * (fd + fd_eff))
+end;
+
+# ╔═╡ 0baae21f-71b5-42fd-be33-31de085928d3
+begin
+	# Star formation efficiency per free-fall time of the molecular gas
+	const ϵ_ff = 0.0035
+
+	# Star formation constant, ϵ_ff * sqrt(32 * G * Cρ / 3π)
+	const C_star = ϵ_ff * sqrt(32u"G" * Cρ / 3π)
+
+	# Our choice of units for C_star
+	const cs_unit = m_u^(-1/2) * t_u^-1 * l_u^(3/2)
+
+	# Nominal value of C_star in our choice of units
+	const c_star = ustrip(Unitful.NoUnits, C_star / cs_unit)
+
+	# Star formation time-scale
+	τ_star(ρc) = 1.0 / (c_star * sqrt(ρc))
+
+	# Fractional SFR
+	@inline ψ(fm, ρc) = c_star * fm * sqrt(ρc)
 end;
 
 # ╔═╡ 805ef471-1bd2-4ce2-bf50-eeb9c6b10e4d
@@ -3110,11 +3179,9 @@ begin
 	const s_Si = 3.3u"g * cm^-3"   # Silicate
 	const s_C  = 2.26u"g * cm^-3"  # Graphite
 
-	# Accretion constant of each species,
-	# c_X = 3 * S / (ā * f_X * s_X) * sqrt(k * T / (2π * m_X))
-	# ā = ⟨a³⟩/⟨a²⟩ = a_eff (models C and F of Hirashita 2011, Table 2)
-	const C_acc_Si = (3 * S) / (a_eff * f_Si * s_Si) * sqrt(u"k" * T / (2 * π * m_Si))
-	const C_acc_C  = (3 * S) / (a_eff * f_C * s_C) * sqrt(u"k" * T / (2 * π * m_C))
+	# Accretion constant of each species
+	const C_acc_Si = (3 * Cρ * S) / (a_eff * f_Si * s_Si) * sqrt(u"k" * T / (2 * π * m_Si))
+	const C_acc_C  = (3 * Cρ * S) / (a_eff * f_C * s_C) * sqrt(u"k" * T / (2 * π * m_C))
 
 	# Our choice of units for C_acc
 	const cacc_unit = m_u^-1 * t_u^-1 * l_u^3
@@ -3295,7 +3362,7 @@ $\begin{equation}
     \mathrm{SFR} = \frac{f_s(t_i) \, M_\mathrm{cell}}{(1 - R) \, t_i} \, .
 \end{equation}$
 
-The return of mass within the ODEs is still needed, as it sets the gas phases and the metals during the integration, and closes the mass budget of the six fractions. The factor $1 / (1 - R)$ only concerns the SFR given to $\texttt{AREPO}$, and it makes our SFR directly comparable with the one of the fiducial model in $\texttt{AREPO}$ (see the section Efficiency per free-fall time).
+The return of mass within the ODEs is still needed, as it sets the gas phases and the metals during the integration, and closes the mass budget of the six fractions. The factor $1 / (1 - R)$ only concerns the SFR given to $\texttt{AREPO}$, and it makes our SFR directly comparable with the one of the fiducial model in $\texttt{AREPO}$.
 """
   ╠═╡ =#
 
@@ -3305,7 +3372,7 @@ The return of mass within the ODEs is still needed, as it sets the gas phases an
 md"""
 ## Summary of the coupling with $\texttt{AREPO}$
 
-The diagram below summarizes how the model is coupled with $\texttt{AREPO}$ for a gas cell. The filled (grey) boxes are operations of $\texttt{AREPO}$, and the empty ones are part of our model. If the cell is not turned into a star particle, it can enter the model again in the next time step. Every time it enters, all the components are reset from the current state of the cell, except the dust, as its dust-to-metal ratio $\mathrm{DZ}$ is carried over from one integration to the next (dashed arrow), and sets the initial condition $f_d(0) = \min(\mathrm{DZ} \, Z, f_d^\mathrm{max})$ (see the section Cells that enter the model more than once).
+The diagram below summarizes how the model is coupled with $\texttt{AREPO}$ for a gas cell. The filled (grey) boxes are operations of $\texttt{AREPO}$, and the empty ones are part of our model. If the cell is not turned into a star particle, it can enter the model again in the next time step. Every time it enters, all the components are reset from the current state of the cell, except the molecular gas and the dust, which are carried over from one integration to the next (dashed arrow). The molecular share of the hydrogen gas, decayed by the LWB during the time spent outside the model, sets $f_m(0)$ (see the section Molecular gas carried between integrations), and the dust-to-metal ratio $\mathrm{DZ}$ sets $f_d(0) = \min(\mathrm{DZ} \, Z, f_d^\mathrm{max})$ (see the section Cells that enter the model more than once).
 """
   ╠═╡ =#
 
@@ -3315,11 +3382,11 @@ The diagram below summarizes how the model is coupled with $\texttt{AREPO}$ for 
 TikzPictures.TikzPicture(
 	L"""
 		\node[arepo] (cell) {Star-forming cell\\[2pt] {\footnotesize $\rho_\mathrm{cell}$, $Z$, $Z_\mathrm{Si}$, $Z_\mathrm{C}$, $x$, $y_\mathrm{HII}$, $M_\mathrm{cell}$, $\Delta t$, $z$}};
-		\node[model, right=2.6cm of cell] (ic) {Initial conditions\\[2pt] {\footnotesize $f_i(0)$, $f_a(0)$, $f_Z(0)$, $f_d(0)$, $f_m(0) = f_s(0) = 0$}};
+		\node[model, right=2.6cm of cell] (ic) {Initial conditions\\[2pt] {\footnotesize $f_i(0)$, $f_a(0)$, $f_m(0)$, $f_Z(0)$, $f_d(0)$, $f_s(0) = 0$}};
 		\node[model, below=1.1cm of ic] (ode) {Integration of the ODEs\\for $t_i = \Delta t$};
 		\node[model, below=1.1cm of ode] (sfr) {$\mathrm{SFR} = \dfrac{f_s(t_i) \, M_\mathrm{cell}}{(1 - R) \, t_i}$};
 		\node[arepo] (prob) at (cell |- sfr) {Probability $p$ of forming\\a star particle};
-		\node[model] (dz) at (cell |- ode) {Store $\mathrm{DZ} = \dfrac{f_d(t_i)}{f_Z(t_i) + f_d(t_i)}$};
+		\node[model] (dz) at (cell |- ode) {Store $f_m(t_i)$ and $\mathrm{DZ} = \dfrac{f_d(t_i)}{f_Z(t_i) + f_d(t_i)}$};
 		\node[arepo, below=1.1cm of prob] (star) {Star particle\\{\footnotesize (\texttt{AREPO} stellar evolution)}};
 
 		\draw[link] ([yshift=2.5mm]cell.east) -- ([yshift=2.5mm]ic.west);
@@ -3329,7 +3396,7 @@ TikzPictures.TikzPicture(
 		\draw[link] (prob) -- node[right] {yes} (star);
 		\draw[link] (prob) -- node[right] {no} (dz);
 		\draw[link] (dz) -- node[right] {next time step} (cell);
-		\draw[link, dashed] (dz.east) -- ++(1.3, 0) |- node[pos=0.25, right] {$\mathrm{DZ}$} ([yshift=-2.5mm]ic.west);
+		\draw[link, dashed] (dz.east) -- ++(1.3, 0) |- node[pos=0.25, right] {$f_m$, $\mathrm{DZ}$} ([yshift=-2.5mm]ic.west);
 	""",
 	options=raw"color=white, font=\small",
 	width="60em",
@@ -3438,6 +3505,8 @@ let
 	println("this_work       = $(round(c_new; sigdigits=3))")
 	println("relative_change = $(round(c_new / c_old - 1.0; sigdigits=2))")
 	println()
+	println("fd(0) = $(round(fd0; sigdigits=2))")
+	println()
 	println("τ_cond(1 mp cm^-3, fd(0)) = $(round(1.0 / c_new; sigdigits=2)) Myr")
 end
   ╠═╡ =#
@@ -3470,7 +3539,7 @@ end
 #####################################################################################
 # Dust growth time scale, τ_dg = 1 / (C_dg ρ_cell), for Z = Zsun
 # with the solar abundance pattern (Asplund et al. 2009, scaled to Zsun),
-# at ρ_cell = 10^3 mp cm^(-3)
+# at ρ_cell = 1 mp cm^(-3)
 #####################################################################################
 let
 	# Si and C mass fractions for the solar abundance pattern, scaled to Zsun
@@ -3481,9 +3550,11 @@ let
 	_, c_dg = accretion_parameters(Z_Si, Z_C, Zsun)
 
 	# Cell density [mp * cm^(-3)]
-	ρ_cell = 1.0e3
+	ρ_cell = 1.0
 
-	println("τ_dg(1.0e3) = $(round(1.0 / (c_dg * ρ_cell); sigdigits=3) * u"Myr")")
+	println(
+		"τ_dg(ρ=1 mp cm^-3) = $(round(1.0 / (c_dg * ρ_cell); sigdigits=3) * u"Myr")"
+	)
 end
   ╠═╡ =#
 
@@ -3781,36 +3852,92 @@ asymptotic_eigenvalues(EXAMPLE_IC, example_base_params(100.0), 10.0)
 md"""
 The model is not chaotic. Its largest Lyapunov exponent is zero, and all the others are negative.
 
-**Eigenvalues of the Jacobian.** After $10^5 \, \mathrm{Myr}$ almost all the mass is in stars ($f_s \approx 0.94$) and gas-phase metals ($f_Z \approx 0.05$), and the fractions change at a rate below $2 \times 10^{-8} \, \mathrm{Myr^{-1}}$, so the system is, for all practical purposes, stationary. It is not a strict equilibrium, as a small amount of gas ($\sim 2 \times 10^{-3}$ for $\rho_\mathrm{cell} = 10 \, \mathrm{cm^{-3}}$ and $\sim 3 \times 10^{-5}$ for $100 \, \mathrm{cm^{-3}}$) is still being slowly turned into stars. At that state:
+**Eigenvalues of the Jacobian.** After $10^5 \, \mathrm{Myr}$ almost all the mass is in stars ($f_s \approx 0.95$) and gas-phase metals ($f_Z \approx 0.05$), and the fractions change at a rate below $4 \times 10^{-10} \, \mathrm{Myr^{-1}}$, so the system is, for all practical purposes, stationary. It is not a strict equilibrium, as a small amount of gas remains ($\sim 6 \times 10^{-5}$ for $\rho_\mathrm{cell} = 10 \, \mathrm{cm^{-3}}$ and $\sim 2 \times 10^{-8}$ for $100 \, \mathrm{cm^{-3}}$, mostly ionized), and its molecular part ($\sim 2 \times 10^{-7}$ and $\sim 3 \times 10^{-11}$, respectively) is still being slowly turned into stars. At that state:
 
 - Two eigenvalues are exactly zero. They correspond to $f_s$ and $f_Z$, which do not appear on the right-hand side of any equation. They only accumulate mass, so shifting either of them changes nothing in the evolution of the system. These are neutral directions, along which two nearby trajectories neither approach nor separate. The existence of a zero eigenvalue is also a consequence of mass conservation.
-- The other four are real and negative, so the four active variables ($f_i$, $f_a$, $f_m$, and $f_d$) relax towards the stationary state without oscillations. The two fast ones ($-233$ and $-1.1 \, \mathrm{Myr^{-1}}$ for $\rho_\mathrm{cell} = 10 \, \mathrm{cm^{-3}}$, $-390$ and $-1.1 \, \mathrm{Myr^{-1}}$ for $100 \, \mathrm{cm^{-3}}$) have rates comparable to the fast processes that involve the molecular and atomic gas (photodissociation, condensation, photoionization, and recombination), which keep the gas phases in balance with each other. The two slow ones ($\sim 10^{-5}$ to $10^{-8} \, \mathrm{Myr^{-1}}$) correspond to the slow consumption of the remaining gas by star formation and to the evolution of the dust.
+- The other four are real and negative, so the four active variables ($f_i$, $f_a$, $f_m$, and $f_d$) relax towards the stationary state without oscillations.
 
-**Lyapunov spectrum.** For $\rho_\mathrm{cell} = 10 \, \mathrm{cm^{-3}}$, the direct calculation gives the same picture: one exponent that is zero within the accuracy of the calculation ($|\lambda| < 10^{-4} \, \mathrm{Myr^{-1}}$, the small positive value is numerical noise), three small negative ones, and two clearly negative ones. The values are not the same as the eigenvalues because they are averages over $t \approx 500 \, \mathrm{Myr}$, when the cell still has more gas and is further from the stationary state, and the rates depend on the state.
+**Lyapunov spectrum.** For $\rho_\mathrm{cell} = 10 \, \mathrm{cm^{-3}}$, the direct calculation gives the same picture: two exponents are zero within the accuracy of the calculation ($|\lambda| \lesssim 4 \times 10^{-4} \, \mathrm{Myr^{-1}}$, the small positive value is numerical noise), matching the two neutral directions, and the other four are negative. The values are not the same as the eigenvalues because they are averages over $t \approx 500 \, \mathrm{Myr}$, when the cell still has more gas and is further from the stationary state, and the rates depend on the state.
 
 So, two solutions that start close to each other converge in the four active directions and keep their separation in the two neutral ones, but they never diverge exponentially.
 
-Finally, the ratio between the fastest and the slowest non-zero eigenvalues is $\sim 10^8$ to $10^{10}$, which is another way of seeing that the system is very stiff (see the section Stiffness coefficient).
+Finally, the ratio between the fastest and the slowest non-zero eigenvalues is $\sim 10^7$ to $10^{11}$, which is another way of seeing that the system is very stiff (see the section Stiffness coefficient).
 """
   ╠═╡ =#
 
-# ╔═╡ 477c8f59-97d1-405d-a1c8-64b7e0b9119f
+# ╔═╡ 1f33e4c5-3ec3-4f96-98ff-744171dde652
 # ╠═╡ skip_as_script = true
 #=╠═╡
-md"## Efficiency per free-fall time"
+md"""
+## Snapshot analysis
+
+In a given snapshot, and for every gas cell, $\texttt{AREPO}$ gives the mass budget through its total mass $M_\mathrm{cell}$, its total metal mass fraction $Z$ (gas-phase metals plus dust, as the dust is a partition of the metals that only exists in the model), and the abundance of neutral hydrogen of its cooling model, $x_n = n_\mathrm{HI} / n_\mathrm{H}$. For every cell that has been in the model, the snapshot also holds the quantities stored in its last integration: the scale factor at the start of the integration, $a'$, its duration, $\Delta t'$, the parameters of the ODEs, and the fractions at the end, $f_i'$, $f_a'$, $f_m'$, $f_s'$, $f_Z'$, and $f_d'$. To measure the gas components of a simulation, we take the budget of each cell from $\texttt{AREPO}$, and its partition into phases and dust from the model, but only where the model holds current information. So that the measured masses satisfy
+
+$\begin{equation}
+	M_\mathrm{cell} = M_\mathrm{HII} + M_\mathrm{HI} + M_{\mathrm{H}_2} + M_Z + M_\mathrm{dust} \, .
+\end{equation}$
+
+### Classification of the cells
+
+Every gas cell falls in one of three cases, decided with the stored scale factor of its last integration ($a'$) and the scale factor of the snapshot ($a_\mathrm{snap}$):
+
+| Case | Definition | Meaning |
+|:----:|:-----------|:--------|
+| SF | $a' = a_\mathrm{snap}$ | Star-forming, integrated at the time of the snapshot |
+| PSF | $a' < a_\mathrm{snap}$ | Has been in the model, but is not star-forming now |
+| NSF | $a'$ undefined ($\mathrm{NaN}$) | Has never been in the model |
+
+Case SF (star forming) is exactly the set of star-forming cells because of how $\texttt{AREPO}$ writes the snapshots. They are only written at top-level synchronization points, where every cell is active, and the star formation of the active cells is computed at the end of the previous step, at the same time as the snapshot is written. So every star-forming cell has just been integrated with $a' = a_\mathrm{snap}$. As $a'$ and $a_\mathrm{snap}$ are the same number, the comparison has to be exact, at the precision in which $a'$ is written in the snapshot. PSF means "previously star forming" and NSF means "never star forming".
+
+### Partition
+
+For every cell, the dust and the gas-phase metals are
+
+$\begin{align}
+	M_\mathrm{dust} &= \delta \, Z \, M \, , \\
+	M_Z &= (1 - \delta) \, Z \, M \, ,
+\end{align}$
+
+and each gas phase $X \in \{\mathrm{HII}, \mathrm{HI}, \mathrm{H}_2\}$ is
+
+$\begin{equation}
+	M_X = p_X \, (1 - Z) \, M \, , \qquad p_\mathrm{HII} + p_\mathrm{HI} + p_{\mathrm{H}_2} = 1 \, ,
+\end{equation}$
+
+with $\delta$ and $p_X$ given by
+
+| Case | $p_\mathrm{HII}$ | $p_\mathrm{HI}$ | $p_{\mathrm{H}_2}$ | $\delta$ |
+|:----:|:----:|:----:|:----:|:----:|
+| SF | $f_i' / f_g'$ | $f_a' / f_g'$ | $f_m' / f_g'$ | $f_d' / (f_Z' + f_d')$ |
+| PSF | $1 - x_n$ | $x_n$ | $0$ | $f_d' / (f_Z' + f_d')$ |
+| NSF | $1 - x_n$ | $x_n$ | $0$ | $0$ |
+
+where $f_g' = f_i' + f_a' + f_m'$ is the gas fraction at the end of the last integration. The phase masses include helium as mentioned before.
+
+The model provides ratios, which are applied to the budget given by $\texttt{AREPO}$. Some notes on this methodology:
+
+* The metallicity is the one of $\texttt{AREPO}$ at the time of the snapshot, and not $f_Z' + f_d'$, which includes the metals returned by the stars formed during the integration.
+* Dividing by $f_g'$ removes the stars formed during the integration ($f_s'$), as their mass is still part of the gas cell in $\texttt{AREPO}$ (real star particles are formed stochastically, see the section Star formation rate passed to $\texttt{AREPO}$).
+* In case SF, the shares are the ones at the end of the integration that started at the time of the snapshot, so they are offset by at most $\Delta t'$. This is the same interval over which the SFR passed to $\texttt{AREPO}$ is defined, so the molecular mass and the SFR of a cell describe the same gas.
+* In cases PSF and NSF, the split between ionized and neutral gas is the one of the cooling model of $\texttt{AREPO}$, which is the only current information for cells outside the model.
+* The molecular gas of the model is, by definition, the molecular gas of the star-forming cells, so $p_{\mathrm{H}_2} = 0$ in case C. The rule of the section Molecular gas carried between integrations would give $s \, f_m' / f_g'$, but the decay underestimates the destruction of $\mathrm{H}_2$, especially in cells that left the model because they were heated by feedback.
+* The dust follows the rule of the model, it is carried without decay (see the section Cells that enter the model more than once), so case PSF keeps the dust share of its last integration. Cells that have never been in the model never reached the star-forming density, where the dust grows, so $\delta = 0$ in case NSF, a lower limit.
+"""
   ╠═╡ =#
 
 # ╔═╡ 08e05c65-06a2-4560-92eb-b014dc7c3d70
 # ╠═╡ skip_as_script = true
 #=╠═╡
 md"""
-As defined in [Krumholz2011](https://iopscience.iop.org/article/10.1088/0004-637X/745/1/69), the star formation efficiency per free-fall time is given by
+## Efficiency per free-fall time
+
+As defined in [Krumholz2012](https://iopscience.iop.org/article/10.1088/0004-637X/745/1/69), the star formation efficiency per free-fall time is given by
 
 $\begin{equation}
 	\epsilon_\text{ff} = \text{SFR} \, \frac{t_\text{ff}}{M_g} \, ,
 \end{equation}$
 
-where $M_g$ is the gas mass under consideration(in our case, this is the cell mass $M_\text{cell}$), $\text{SFR}$ the star formation rate (in our case, this refers to the probabilistic star formation rate $\text{SFR}_p$), and $t_\text{ff}$ is the free-fall time, defined as
+where $M_g$ is the gas mass under consideration (in our case, this is the cell mass $M_\text{cell}$), $\text{SFR}$ the star formation rate (in our case, this refers to the probabilistic star formation rate $\text{SFR}_p$), and $t_\text{ff}$ is the free-fall time, defined as
 
 $\begin{equation}
 	t_\text{ff} = \sqrt{\frac{3 \, \pi}{32 \, G \, \rho}} \, .
@@ -3858,7 +3985,7 @@ $\begin{equation}
 	\text{SFR}_p = \frac{x \, M_\text{cell} \, \sqrt{\rho}}{\sqrt{\rho_\text{th}} \, t_0^*} \, ,
 \end{equation}$
 
-where $x$ is the cold gas mass fraction, $\rho_\text{th}$ is the threshold density (a constant with a value of $1.03378 \times 10^6$ in internal units of density), and $t_0^*$ is the maximum SFR timescale (a constant with a value of $0.00227$ in internal units of time).
+where $x$ is the cold gas mass fraction, $\rho_\text{th}$ is the threshold density for star formation (a constant of each run, derived by $\texttt{AREPO}$ from the parameters of the two-phase model of [Springel2003](https://doi.org/10.1046/j.1365-8711.2003.06206.x), or set in the parameter file), and $t_0^*$ is the maximum SFR timescale (a constant with a value of $0.00227$ in internal units of time).
 
 So, the star formation efficiency is
 
@@ -3994,10 +4121,10 @@ ChaosTools = "~3.5.4"
 DataFrames = "~1.8.3"
 DifferentialEquations = "~8.1.1"
 Interpolations = "~0.16.3"
-OrdinaryDiffEqBDF = "~2.4.14"
+OrdinaryDiffEqBDF = "~2.4.15"
 PlutoUI = "~0.7.84"
 QuadGK = "~2.11.3"
-Symbolics = "~7.48.0"
+Symbolics = "~7.52.0"
 TikzPictures = "~3.5.2"
 Unitful = "~1.29.0"
 UnitfulAstro = "~1.2.2"
@@ -4009,14 +4136,14 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "4c36dc326a9fcc9c390f4432247a21dbb6dc1d8d"
+project_hash = "5280a951b2818b0b7fedd2d72dc4095c3744614a"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
-git-tree-sha1 = "629de23e1c16911b439dabd2303c08af9575b226"
+git-tree-sha1 = "019c53d956dbcded3fd425d05f923dd126e41778"
 registries = "General"
 uuid = "47edcb42-4c32-4615-8424-f2b9edc5f35b"
-version = "1.24.0"
+version = "1.25.0"
 weakdeps = ["ChainRulesCore", "ConstructionBase", "EnzymeCore"]
 
     [deps.ADTypes.extensions]
@@ -4082,10 +4209,10 @@ version = "0.1.46"
 
 [[deps.Adapt]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "eec8a0ad4e4b673afba213931504c360fffb8f97"
+git-tree-sha1 = "43b7434f232470bc07c45b4807d6ff44a27a827c"
 registries = "General"
 uuid = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
-version = "4.8.0"
+version = "4.8.1"
 weakdeps = ["SparseArrays", "StaticArrays"]
 
     [deps.Adapt.extensions]
@@ -4112,10 +4239,10 @@ version = "0.4.0"
 
 [[deps.ArrayInterface]]
 deps = ["Adapt", "LinearAlgebra"]
-git-tree-sha1 = "1aec1ff0dcaa83a484e7f72097562fa3102c6722"
+git-tree-sha1 = "9b025f0bb87251c579ae2635fb300ee47c4befa4"
 registries = "General"
 uuid = "4fba245c-0d91-5ea0-9b3e-6abc04ee57a9"
-version = "7.30.2"
+version = "7.31.0"
 
     [deps.ArrayInterface.extensions]
     ArrayInterfaceAMDGPUExt = "AMDGPU"
@@ -4126,6 +4253,7 @@ version = "7.30.2"
     ArrayInterfaceChainRulesCoreExt = "ChainRulesCore"
     ArrayInterfaceChainRulesExt = "ChainRules"
     ArrayInterfaceFillArraysExt = "FillArrays"
+    ArrayInterfaceForwardDiffExt = "ForwardDiff"
     ArrayInterfaceGPUArraysCoreExt = "GPUArraysCore"
     ArrayInterfaceGPUArraysCoreTrackerExt = ["GPUArraysCore", "Tracker"]
     ArrayInterfaceMetalExt = "Metal"
@@ -4133,6 +4261,8 @@ version = "7.30.2"
     ArrayInterfaceSparseArraysExt = "SparseArrays"
     ArrayInterfaceStaticArraysCoreExt = "StaticArraysCore"
     ArrayInterfaceTrackerExt = "Tracker"
+    ArrayInterfaceUnitfulExt = "Unitful"
+    FixedSizeArraysExt = "FixedSizeArrays"
 
     [deps.ArrayInterface.weakdeps]
     AMDGPU = "21141c5a-9bdb-4563-92ae-f87d6854732e"
@@ -4143,12 +4273,15 @@ version = "7.30.2"
     ChainRules = "082447d4-558c-5d27-93f4-14fc19e9eca2"
     ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
     FillArrays = "1a297f60-69ca-5386-bcde-b61e274b549b"
+    FixedSizeArrays = "3821ddf9-e5b5-40d5-8e25-6813ab96b5e2"
+    ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
     GPUArraysCore = "46192b85-c4d5-4398-a991-12ede77f4527"
     Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
     SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
     StaticArraysCore = "1e83bf80-4336-4d27-bf5d-d5a4f845583c"
     Tracker = "9f7883ad-71c0-57eb-9f7f-b5c9e6d3789c"
+    Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
 
 [[deps.Artifacts]]
 uuid = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
@@ -4186,10 +4319,10 @@ version = "1.1.0"
 
 [[deps.BracketingNonlinearSolve]]
 deps = ["CommonSolve", "ConcreteStructs", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging"]
-git-tree-sha1 = "b1b04c236ff7ed92e69d64b620448b3da00933d4"
+git-tree-sha1 = "eb9173c58f6c13446d92d8077abb27fa01b36b09"
 registries = "General"
 uuid = "70df07ce-3d50-431d-a3e7-ca6ddb60ac1e"
-version = "1.12.8"
+version = "1.14.0"
 weakdeps = ["ChainRulesCore", "ForwardDiff"]
 
     [deps.BracketingNonlinearSolve.extensions]
@@ -4204,11 +4337,11 @@ uuid = "d3bc4f2e-91e6-11e9-365e-cd067da536ce"
 version = "0.2.2"
 
 [[deps.Bzip2_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "1b96ea4a01afe0ea4090c5c8039690672dd13f2e"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
+git-tree-sha1 = "4d0b66ab0ba8ed6fccfd82631775b22fc1f6823a"
 registries = "General"
 uuid = "6e34b625-4abd-537c-b88f-471c36dfa7a0"
-version = "1.0.9+0"
+version = "1.0.10"
 
 [[deps.CRlibm]]
 deps = ["CRlibm_jll"]
@@ -4257,10 +4390,10 @@ version = "0.5.2"
 
 [[deps.ChainRulesCore]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "295fa9b898db109bc56df62c0fc20bd105cec00e"
+git-tree-sha1 = "030ee8cc3fefa2ce97061a469bc15154c45e93a4"
 registries = "General"
 uuid = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
-version = "1.26.8"
+version = "1.26.10"
 weakdeps = ["SparseArrays"]
 
     [deps.ChainRulesCore.extensions]
@@ -4421,10 +4554,10 @@ version = "1.1.0"
 
 [[deps.DataStructures]]
 deps = ["OrderedCollections"]
-git-tree-sha1 = "b0bc6d2cad1fed8b7fd59a1551a991cb3d2809e6"
+git-tree-sha1 = "50fc132ca085b05b7e09fe54447adc179c96df41"
 registries = "General"
 uuid = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
-version = "0.19.6"
+version = "0.19.7"
 
 [[deps.DataValueInterfaces]]
 git-tree-sha1 = "bfc1187b79289637fa0ef6d4436ebdfe6905cbd6"
@@ -4446,10 +4579,10 @@ version = "1.9.1"
 
 [[deps.DiffEqBase]]
 deps = ["ArrayInterface", "BracketingNonlinearSolve", "DocStringExtensions", "FastBroadcast", "FastClosures", "FastPower", "FunctionWrappers", "FunctionWrappersWrappers", "LinearAlgebra", "Logging", "Markdown", "MuladdMacro", "PrecompileTools", "Printf", "RecursiveArrayTools", "Reexport", "RespecializeParams", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "StaticArraysCore", "SymbolicIndexingInterface", "TruncatedStacktraces"]
-git-tree-sha1 = "47230845a4944d292c07079838bdfee25bffebf8"
+git-tree-sha1 = "f0887c258939a176f2e15bc3f73089f2833332ac"
 registries = "General"
 uuid = "2b5f629d-d688-5b77-993f-72d75c75574e"
-version = "7.21.6"
+version = "7.23.0"
 
     [deps.DiffEqBase.extensions]
     DiffEqBaseCUDAExt = "CUDA"
@@ -4512,10 +4645,10 @@ version = "1.1.0"
 
 [[deps.DiffRules]]
 deps = ["IrrationalConstants", "LogExpFunctions", "NaNMath", "Random", "SpecialFunctions"]
-git-tree-sha1 = "7ab8388b721794863a6e809a2436e639832ee74a"
+git-tree-sha1 = "b01a2fc5a3eded561ebf5c48d1ba002e229757e5"
 registries = "General"
 uuid = "b552c78f-8df3-52c6-915a-8e097449b14b"
-version = "1.17.1"
+version = "1.18.1"
 
 [[deps.DifferentialEquations]]
 deps = ["OrdinaryDiffEq", "PrecompileTools", "Reexport", "SciMLBase"]
@@ -4678,10 +4811,10 @@ uuid = "4e289a0a-7415-4d19-859d-a7e5c4648b56"
 version = "1.0.7"
 
 [[deps.EnzymeCore]]
-git-tree-sha1 = "d88c803e26799193db42e47f6e1e28eeb0322e4d"
+git-tree-sha1 = "a12513057c360295fea8996b8fcca89f4e004275"
 registries = "General"
 uuid = "f151be2c-9106-41f4-ab19-57ee4f262869"
-version = "0.8.27"
+version = "0.8.29"
 weakdeps = ["Adapt", "ChainRulesCore"]
 
     [deps.EnzymeCore.extensions]
@@ -4690,10 +4823,10 @@ weakdeps = ["Adapt", "ChainRulesCore"]
 
 [[deps.Expat_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "f2659a735f9360fedfa29925812380f322679e93"
+git-tree-sha1 = "30fbbf8fb9d4e5d3264b4eb10c04f8a9ebaf9381"
 registries = "General"
 uuid = "2e619515-83b5-522b-bb60-26c02a35a201"
-version = "2.10.0+0"
+version = "2.11.0+0"
 
 [[deps.ExprTools]]
 git-tree-sha1 = "d2e49e7efd29719d6f28b891b0e0e159daa9d2b4"
@@ -4752,10 +4885,10 @@ version = "0.3.2"
 
 [[deps.FastPower]]
 deps = ["PrecompileTools"]
-git-tree-sha1 = "a6bcbd090fc6b6f022fc0ad96f77ba31b9577282"
+git-tree-sha1 = "0fc3c6aa54999d22f8888df423b22f1c780d9aa2"
 registries = "General"
 uuid = "a4df4552-cc26-4903-aec0-212e50a0e84b"
-version = "1.5.1"
+version = "1.5.2"
 
     [deps.FastPower.extensions]
     FastPowerEnzymeExt = "Enzyme"
@@ -4781,10 +4914,10 @@ version = "1.11.0"
 
 [[deps.FillArrays]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "831f86fde78ab7f6470d6ba4d1161a11fb6b4ec0"
+git-tree-sha1 = "889174c6aef868dc0e5f083dd6d94b4d3b786d7f"
 registries = "General"
 uuid = "1a297f60-69ca-5386-bcde-b61e274b549b"
-version = "1.18.2"
+version = "1.19.0"
 weakdeps = ["PDMats", "SparseArrays", "StaticArrays", "Statistics"]
 
     [deps.FillArrays.extensions]
@@ -4836,17 +4969,17 @@ version = "0.8.6"
 
 [[deps.Fontconfig_jll]]
 deps = ["Artifacts", "Bzip2_jll", "Expat_jll", "FreeType2_jll", "JLLWrappers", "Libdl", "Libuuid_jll", "Zlib_jll"]
-git-tree-sha1 = "e1e9ba3a8f5d71e6ae698f138a1362aeabb42e9f"
+git-tree-sha1 = "8de1957ed91ce3a9b03882a5759c151929a9aa06"
 registries = "General"
 uuid = "a3f928ae-7b40-5064-980b-68af3947d34b"
-version = "2.18.3+0"
+version = "2.18.4+0"
 
 [[deps.ForwardDiff]]
 deps = ["CommonSubexpressions", "DiffResults", "DiffRules", "LinearAlgebra", "LogExpFunctions", "NaNMath", "Preferences", "Printf", "Random", "SpecialFunctions"]
-git-tree-sha1 = "a55669aa77ae8bbdc7310c4027112500ff5ec874"
+git-tree-sha1 = "a6fec1fb7a2cebfa203852419f4f7bdd3f9a8b38"
 registries = "General"
 uuid = "f6369f11-7733-5829-9624-2563aa707210"
-version = "1.4.7"
+version = "1.5.0"
 weakdeps = ["StaticArrays"]
 
     [deps.ForwardDiff.extensions]
@@ -4902,10 +5035,10 @@ version = "0.2.2"
 
 [[deps.Gamma]]
 deps = ["LogExpFunctions"]
-git-tree-sha1 = "462ab5e6578928370f632705e96af82f6c1c09a1"
+git-tree-sha1 = "03533a5f60c8592bc2c9d116350a3625d74dadc1"
 registries = "General"
 uuid = "a0844989-3bd2-4988-8bea-c9407ab0941b"
-version = "1.2.1"
+version = "1.2.2"
 
 [[deps.Gettext_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl", "Libiconv_jll", "Pkg", "XML2_jll"]
@@ -5181,18 +5314,18 @@ uuid = "ba0b0d4f-ebba-5204-a429-3ac8c609bfb7"
 version = "0.10.12"
 
 [[deps.LERC_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "6d7c65411dda4bfa0beb7490476122b4f805cf31"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
+git-tree-sha1 = "ecb9fa57cbe5b2be60d908c00825e1c725ecfe35"
 registries = "General"
 uuid = "88015f11-f218-50d7-93a8-a6af411a945d"
-version = "4.3.0+0"
+version = "4.3.1"
 
 [[deps.LHLFactorization]]
 deps = ["LinearAlgebra", "PrecompileTools"]
-git-tree-sha1 = "51d99d9892d0f95b4c9d4d7310785971f2d48298"
+git-tree-sha1 = "39c09ebca1cb8a4b2b18a30c37c399f08cdeaa56"
 registries = "General"
 uuid = "2faa5264-e118-4071-8864-e10559f68c7c"
-version = "2.2.2"
+version = "2.2.3"
 
     [deps.LHLFactorization.extensions]
     LHLFactorizationPolyesterExt = "Polyester"
@@ -5227,6 +5360,13 @@ version = "1.4.1"
 deps = ["Artifacts", "Pkg"]
 uuid = "4af54fe1-eca0-43a8-85a7-787d91b784e3"
 version = "1.11.0"
+
+[[deps.LazyJLLWrappers]]
+deps = ["Artifacts", "Libdl", "Pkg", "Preferences", "TOML"]
+git-tree-sha1 = "4753919f2a12d14862eab9e4e4cfa2ed08af48d3"
+registries = "General"
+uuid = "21706172-204c-4d4f-5420-656854206f44"
+version = "1.2.7"
 
 [[deps.LibCURL]]
 deps = ["LibCURL_jll", "MozillaCACerts_jll"]
@@ -5265,11 +5405,11 @@ uuid = "e9f186c6-92d2-5b65-8a66-fee21dc1b490"
 version = "3.2.2+2"
 
 [[deps.Libiconv_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "be484f5c92fad0bd8acfef35fe017900b0b73809"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
+git-tree-sha1 = "7b395350a0ba7cf31fd533af9f59ebc8eb144e08"
 registries = "General"
 uuid = "94ce4f54-9a6c-5748-9c1c-f9c7231a4531"
-version = "1.18.0+0"
+version = "1.18.1"
 
 [[deps.Libmount_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -5294,10 +5434,10 @@ version = "2.42.4+0"
 
 [[deps.LineSearch]]
 deps = ["ADTypes", "CommonSolve", "ConcreteStructs", "FastClosures", "LinearAlgebra", "MaybeInplace", "PrecompileTools", "ReactantCore", "SciMLBase", "SciMLJacobianOperators", "StaticArraysCore"]
-git-tree-sha1 = "53cf132c453dcfcf10f1cb9a701a07c99b7e842e"
+git-tree-sha1 = "6af323d13c3186d167c037c55cdfc178c6105cce"
 registries = "General"
 uuid = "87fe0de2-c867-4266-b59a-2f0a94fc965b"
-version = "0.1.20"
+version = "0.1.21"
 weakdeps = ["LineSearches"]
 
     [deps.LineSearch.extensions]
@@ -5316,11 +5456,11 @@ uuid = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 version = "1.13.0"
 
 [[deps.LinearSolve]]
-deps = ["AMD", "ArrayInterface", "ConcreteStructs", "DocStringExtensions", "EnumX", "GPUArraysCore", "InteractiveUtils", "Krylov", "LHLFactorization", "Libdl", "LinearAlgebra", "MKL_jll", "Markdown", "OpenBLAS_jll", "PrecompileTools", "Preferences", "PureKLU", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "SparseArrays", "SparseColumnPivotedQR", "StaticArraysCore"]
-git-tree-sha1 = "e3e84c5c330ea65568a85aef00031e2b870b0e99"
+deps = ["AMD", "ArrayInterface", "ConcreteStructs", "DocStringExtensions", "EnumX", "GPUArraysCore", "InteractiveUtils", "Krylov", "LHLFactorization", "Libdl", "LinearAlgebra", "MKL_jll", "Markdown", "OpenBLAS_jll", "PrecompileTools", "Preferences", "PureKLU", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "SparseArrays", "SparseColumnPivotedQR", "SpecializedDeepcopy", "StaticArraysCore"]
+git-tree-sha1 = "d32f7d79ecb2e48990ce876368f2222adfe49f19"
 registries = "General"
 uuid = "7ed4a6bd-45f5-4d41-b270-4a48e9bafcae"
-version = "5.18.3"
+version = "5.19.1"
 
     [deps.LinearSolve.extensions]
     LinearSolveAMDGPUExt = "AMDGPU"
@@ -5447,10 +5587,10 @@ version = "1.11.0"
 
 [[deps.LoggingExtras]]
 deps = ["Dates", "Logging"]
-git-tree-sha1 = "f00544d95982ea270145636c181ceda21c4e2575"
+git-tree-sha1 = "0edd032d77e7582cb40e13f6873d1bdb1c0fd013"
 registries = "General"
 uuid = "e6f89c97-d47a-5376-807f-9c37f3926c36"
-version = "1.2.0"
+version = "1.3.0"
 
 [[deps.LombScargle]]
 deps = ["FFTW", "LinearAlgebra", "Measurements", "Random", "SpecialFunctions", "Statistics"]
@@ -5473,10 +5613,10 @@ uuid = "856f044c-d86e-5d09-b602-aeab76dc8ba7"
 version = "2025.2.0+0"
 
 [[deps.MacroTools]]
-git-tree-sha1 = "1e0228a030642014fe5cfe68c2c0a818f9e3f522"
+git-tree-sha1 = "8411b920f59d8c0e5bab56748e0619275dc13bbb"
 registries = "General"
 uuid = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
-version = "0.5.16"
+version = "0.5.17"
 
 [[deps.Markdown]]
 deps = ["Base64", "JuliaSyntaxHighlighting", "StyledStrings"]
@@ -5563,10 +5703,10 @@ version = "0.5.20"
 
 [[deps.MutableArithmetics]]
 deps = ["LinearAlgebra", "SparseArrays", "Test"]
-git-tree-sha1 = "8f27bfc329178f570dfca20f6a5328e1bad9c92f"
+git-tree-sha1 = "db638928bb675154001261c56b2a55bc65b42208"
 registries = "General"
 uuid = "d8a4904e-b15c-11e9-3269-09a3773c0cb0"
-version = "1.9.4"
+version = "1.9.5"
 
 [[deps.NLSolversBase]]
 deps = ["ADTypes", "DifferentiationInterface", "FiniteDiff", "LinearAlgebra"]
@@ -5636,10 +5776,10 @@ version = "4.32.0"
 
 [[deps.NonlinearSolveBase]]
 deps = ["ADTypes", "Adapt", "ArrayInterface", "CommonSolve", "Compat", "ConcreteStructs", "DifferentiationInterface", "EnumX", "EnzymeCore", "FastClosures", "FunctionWrappers", "FunctionWrappersWrappers", "LinearAlgebra", "LogExpFunctions", "Markdown", "MaybeInplace", "PreallocationTools", "PrecompileTools", "Preferences", "Printf", "RecursiveArrayTools", "RespecializeParams", "SciMLBase", "SciMLJacobianOperators", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "StaticArraysCore", "SymbolicIndexingInterface", "TimerOutputs"]
-git-tree-sha1 = "f83b1fb97c02b99390346e13a71a027a59dc2459"
+git-tree-sha1 = "beadbda470fe8800fe1d9a75114d1d1af4181f5d"
 registries = "General"
 uuid = "be0214bd-f91f-a760-ac4e-3421ce2b2da0"
-version = "2.55.1"
+version = "2.56.0"
 
     [deps.NonlinearSolveBase.extensions]
     NonlinearSolveBaseBandedMatricesExt = "BandedMatrices"
@@ -5676,10 +5816,10 @@ version = "2.10.0"
 
 [[deps.NonlinearSolveQuasiNewton]]
 deps = ["ArrayInterface", "CommonSolve", "ConcreteStructs", "LinearAlgebra", "LinearSolve", "MaybeInplace", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "StaticArraysCore"]
-git-tree-sha1 = "db0bca65e9c849333023a0d5827813947d003f09"
+git-tree-sha1 = "f0156ade635d8465ff2442f21a637491b3e2d400"
 registries = "General"
 uuid = "9a2c21bd-3a47-402d-9113-8faf9a0ee114"
-version = "1.15.3"
+version = "1.16.0"
 weakdeps = ["ForwardDiff"]
 
     [deps.NonlinearSolveQuasiNewton.extensions]
@@ -5687,10 +5827,10 @@ weakdeps = ["ForwardDiff"]
 
 [[deps.NonlinearSolveSpectralMethods]]
 deps = ["CommonSolve", "ConcreteStructs", "LineSearch", "MaybeInplace", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging"]
-git-tree-sha1 = "c3e5a641a867b7f37155a78086cf3f22134c088f"
+git-tree-sha1 = "3b2ec8f741ba8cc339add54e90dae9ea5dc3d1e7"
 registries = "General"
 uuid = "26075421-4e9a-44e1-8bd1-420ed7ad02b2"
-version = "1.8.3"
+version = "1.8.4"
 weakdeps = ["ForwardDiff"]
 
     [deps.NonlinearSolveSpectralMethods.extensions]
@@ -5770,17 +5910,17 @@ version = "7.8.1"
 
 [[deps.OrdinaryDiffEqBDF]]
 deps = ["ADTypes", "ArrayInterface", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "OrdinaryDiffEqSDIRK", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "06dddbb32c023b4fc42f620bc7ff98f72d3d1f5b"
+git-tree-sha1 = "d2f185885ed7dc781ee4ce44c51c4d493efc51cf"
 registries = "General"
 uuid = "6ad6398a-0878-4a85-9266-38940aa047c8"
-version = "2.4.14"
+version = "2.4.15"
 
 [[deps.OrdinaryDiffEqCore]]
 deps = ["ADTypes", "Accessors", "Adapt", "ArrayInterface", "BinaryHeaps", "CommonSolve", "ConstructionBase", "DiffEqBase", "DocStringExtensions", "EnumX", "EnzymeCore", "FastBroadcast", "FastClosures", "FastPower", "FindFirstFunctions", "FunctionWrappers", "FunctionWrappersWrappers", "InteractiveUtils", "LinearAlgebra", "Logging", "MacroTools", "MuladdMacro", "PrecompileTools", "Preferences", "Printf", "Random", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "SymbolicIndexingInterface", "TruncatedStacktraces"]
-git-tree-sha1 = "5765dd5605c88f1db2b3630df6f291751a96cd16"
+git-tree-sha1 = "e1d5ba2b21a2695966c3cb5876f7625be531ae61"
 registries = "General"
 uuid = "bbf590c4-e513-4bbe-9b18-05decba2e5d8"
-version = "4.19.1"
+version = "4.20.0"
 
     [deps.OrdinaryDiffEqCore.extensions]
     OrdinaryDiffEqCoreMooncakeExt = "Mooncake"
@@ -5794,17 +5934,17 @@ version = "4.19.1"
 
 [[deps.OrdinaryDiffEqDefault]]
 deps = ["ADTypes", "DiffEqBase", "EnumX", "LinearAlgebra", "LinearSolve", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "OrdinaryDiffEqRosenbrock", "OrdinaryDiffEqTsit5", "OrdinaryDiffEqVerner", "PrecompileTools", "Preferences", "Reexport", "SciMLBase"]
-git-tree-sha1 = "1ce6ba1f52c94059089f835f173fddda90233959"
+git-tree-sha1 = "8f4ce1da3e8cb03e18faf404003a09ad71286d16"
 registries = "General"
 uuid = "50262376-6c5a-4cf5-baba-aaf4f84d72d7"
-version = "2.6.2"
+version = "2.6.3"
 
 [[deps.OrdinaryDiffEqDifferentiation]]
 deps = ["ADTypes", "ArrayInterface", "ConcreteStructs", "ConstructionBase", "DiffEqBase", "DifferentiationInterface", "FastBroadcast", "FiniteDiff", "ForwardDiff", "FunctionWrappersWrappers", "LinearAlgebra", "LinearSolve", "OrdinaryDiffEqCore", "SciMLBase", "SciMLOperators", "SparseMatrixColorings", "StaticArraysCore"]
-git-tree-sha1 = "7bab95310a175e7b24b419cdc49d234c35a13a22"
+git-tree-sha1 = "4ac5e7efb3b73d8419e38131096d5890e10dc19c"
 registries = "General"
 uuid = "4302a76b-040a-498a-8c04-15b101fed76b"
-version = "3.12.5"
+version = "3.13.1"
 weakdeps = ["SparseArrays"]
 
     [deps.OrdinaryDiffEqDifferentiation.extensions]
@@ -5812,10 +5952,10 @@ weakdeps = ["SparseArrays"]
 
 [[deps.OrdinaryDiffEqNonlinearSolve]]
 deps = ["ADTypes", "ArrayInterface", "CommonSolve", "ConstructionBase", "DiffEqBase", "FastBroadcast", "FastClosures", "ForwardDiff", "LinearAlgebra", "LinearSolve", "MuladdMacro", "NonlinearSolve", "NonlinearSolveBase", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "PreallocationTools", "RecursiveArrayTools", "SciMLBase", "SciMLOperators", "SciMLPublic", "SimpleNonlinearSolve", "SparseArrays", "StaticArraysCore"]
-git-tree-sha1 = "19dcb7f30de00a97d4c4e39094f398eeca31080a"
+git-tree-sha1 = "a358f2333cf930510dfd2f0245581c021de84f0d"
 registries = "General"
 uuid = "127b3ac7-2247-4354-8eb6-78cf4e7c58e8"
-version = "2.9.10"
+version = "2.10.0"
 
 [[deps.OrdinaryDiffEqRosenbrock]]
 deps = ["ADTypes", "ArrayInterface", "DiffEqBase", "DifferentiationInterface", "FastBroadcast", "FiniteDiff", "ForwardDiff", "LinearAlgebra", "LinearSolve", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqRosenbrockTableaus", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase"]
@@ -5832,17 +5972,17 @@ version = "2.4.2"
 
 [[deps.OrdinaryDiffEqSDIRK]]
 deps = ["ADTypes", "CommonSolve", "ConstructionBase", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "9e2bd5473cf2fb7c813f7c3f93a1f5a61b5a699a"
+git-tree-sha1 = "11611afd168ac6c064daff12e6abed1e10cca73a"
 registries = "General"
 uuid = "2d112036-d095-4a1e-ab9a-08536f3ecdbf"
-version = "2.9.8"
+version = "2.9.9"
 
 [[deps.OrdinaryDiffEqTsit5]]
 deps = ["CommonSolve", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "371de3eb5985febd9d7babb0937520653f2b15ca"
+git-tree-sha1 = "8a4e9257b30f949997b3e59f1006dd3e8075d46f"
 registries = "General"
 uuid = "b1df2697-797e-41e3-8120-5422d3b24e4a"
-version = "2.1.5"
+version = "2.1.6"
 
 [[deps.OrdinaryDiffEqVerner]]
 deps = ["DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
@@ -5899,10 +6039,10 @@ version = "0.7.84"
 
 [[deps.PoissonRandom]]
 deps = ["LogExpFunctions", "PrecompileTools", "Random"]
-git-tree-sha1 = "7b7becc6ada13786479af8c5d08e7f7fe7d68301"
+git-tree-sha1 = "cfa4b98b188c5b41cff9a19b637db6ccb5ec8f99"
 registries = "General"
 uuid = "e409e4f3-bfea-5376-8464-e040bb5c01ab"
-version = "0.4.14"
+version = "0.4.15"
 
 [[deps.Polynomials]]
 deps = ["LinearAlgebra", "OrderedCollections", "Setfield", "SparseArrays"]
@@ -6029,10 +6169,10 @@ version = "1.4.0"
 
 [[deps.PureKLU]]
 deps = ["LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "ad0e84647fe7b3c2ae02aaeace1522139aaf6a27"
+git-tree-sha1 = "8b65af749f856eb0a8c8ae826c1cbaf20de1d292"
 registries = "General"
 uuid = "0c0d3e7f-3a8b-4f7e-b6f1-9a4d2e7c1f01"
-version = "1.6.0"
+version = "1.7.0"
 weakdeps = ["ForwardDiff"]
 
     [deps.PureKLU.extensions]
@@ -6074,10 +6214,10 @@ weakdeps = ["FixedPointNumbers"]
 
 [[deps.ReactantCore]]
 deps = ["ExpressionExplorer", "MacroTools"]
-git-tree-sha1 = "1fe4e616752a0c4818ae88a504fc59b0fb016659"
+git-tree-sha1 = "a995d76028ffa171906871188412a310a3c7ec18"
 registries = "General"
 uuid = "a3311ec8-5e00-46d5-b541-4f83e724a433"
-version = "0.1.26"
+version = "0.1.28"
 
 [[deps.ReadOnlyArrays]]
 git-tree-sha1 = "e6f7ddf48cf141cb312b078ca21cb2d29d0dc11d"
@@ -6094,10 +6234,10 @@ version = "1.4.0"
 
 [[deps.RecursiveArrayTools]]
 deps = ["Adapt", "ArrayInterface", "GPUArraysCore", "LinearAlgebra", "PrecompileTools", "RecipesBase", "SciMLPublic", "SciMLStructures", "StaticArraysCore", "SymbolicIndexingInterface"]
-git-tree-sha1 = "47fe0f2a25b5e98412c65227f8a649d26bb7f1b9"
+git-tree-sha1 = "6d0629784a7e08a220a9ef4c47d0e678ecad515f"
 registries = "General"
 uuid = "731186ca-8d62-57ce-b412-fbd966d074cd"
-version = "4.5.6"
+version = "4.6.0"
 
     [deps.RecursiveArrayTools.extensions]
     RecursiveArrayToolsCUDAExt = "CUDA"
@@ -6215,11 +6355,11 @@ uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 version = "1.0.0"
 
 [[deps.SciMLBase]]
-deps = ["ADTypes", "Accessors", "Adapt", "ArrayInterface", "CommonSolve", "ConstructionBase", "Distributed", "DocStringExtensions", "EnumX", "FindFirstFunctions", "FunctionWrappersWrappers", "IteratorInterfaceExtensions", "LinearAlgebra", "Logging", "LoggingExtras", "Markdown", "PreallocationTools", "PrecompileTools", "Preferences", "Printf", "Random", "RecipesBase", "RecursiveArrayTools", "RuntimeGeneratedFunctions", "SciMLOperators", "SciMLPublic", "SciMLStructures", "StaticArraysCore", "Statistics", "SymbolicIndexingInterface"]
-git-tree-sha1 = "85f85c3c5b949e7d691047e758e3fdb77c21310c"
+deps = ["ADTypes", "Accessors", "Adapt", "ArrayInterface", "CommonSolve", "ConstructionBase", "Distributed", "DocStringExtensions", "EnumX", "FindFirstFunctions", "FunctionWrappersWrappers", "IteratorInterfaceExtensions", "LinearAlgebra", "Logging", "LoggingExtras", "Markdown", "PreallocationTools", "PrecompileTools", "Preferences", "Printf", "Random", "RecipesBase", "RecursiveArrayTools", "RuntimeGeneratedFunctions", "SciMLLogging", "SciMLOperators", "SciMLPublic", "SciMLStructures", "StaticArraysCore", "Statistics", "SymbolicIndexingInterface"]
+git-tree-sha1 = "4b60fbc135ed36f3eb2d59f4859354d1f25e51fa"
 registries = "General"
 uuid = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
-version = "3.58.0"
+version = "3.59.0"
 
     [deps.SciMLBase.extensions]
     SciMLBaseChainRulesCoreExt = "ChainRulesCore"
@@ -6291,10 +6431,10 @@ version = "2.1.0"
 
 [[deps.SciMLOperators]]
 deps = ["Accessors", "Adapt", "ArrayInterface", "DocStringExtensions", "LinearAlgebra", "PrecompileTools", "SciMLPublic"]
-git-tree-sha1 = "3feb8a7bce88bb3ef051a4eda8106004ad040b6f"
+git-tree-sha1 = "78c00a6174fd1cb6f69ba7522e0c54fd070d9905"
 registries = "General"
 uuid = "c0aeaf25-5076-4817-a8d5-81caf7dfa961"
-version = "1.30.4"
+version = "1.30.5"
 
     [deps.SciMLOperators.extensions]
     SciMLOperatorsLoopVectorizationExt = "LoopVectorization"
@@ -6390,21 +6530,25 @@ version = "1.13.0"
 
 [[deps.SparseColumnPivotedQR]]
 deps = ["LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "8cf1a59c78dd6f900feb366e5a574f99ed278ef1"
+git-tree-sha1 = "e07caf777d3fcf2edb4b02f271c1069a191128eb"
 registries = "General"
 uuid = "a57abbd0-fea5-4d57-96be-5e525945e8e4"
-version = "2.1.8"
-weakdeps = ["AMD"]
+version = "2.2.0"
 
     [deps.SparseColumnPivotedQR.extensions]
     SparseColumnPivotedQRAMDExt = "AMD"
+    SparseColumnPivotedQRSparseMatricesCSRExt = "SparseMatricesCSR"
+
+    [deps.SparseColumnPivotedQR.weakdeps]
+    AMD = "14f7f29c-3bd6-536c-9a0b-7339e30b5a3e"
+    SparseMatricesCSR = "a0a7dd2c-ebf4-11e9-1f05-cf50bc540ca1"
 
 [[deps.SparseMatrixColorings]]
 deps = ["ADTypes", "DocStringExtensions", "LinearAlgebra", "PrecompileTools", "Random", "SparseArrays"]
-git-tree-sha1 = "0730f14b07c68fd3b3a6fae89a829a5124a7ae7e"
+git-tree-sha1 = "7143e58a1ce776485bc0e2c1df746b098f0b9381"
 registries = "General"
 uuid = "0a514795-09f3-496d-8182-132a7b665d35"
-version = "0.4.29"
+version = "0.4.30"
 
     [deps.SparseMatrixColorings.extensions]
     SparseMatrixColoringsAMDGPUExt = "AMDGPU"
@@ -6435,6 +6579,19 @@ weakdeps = ["ChainRulesCore"]
     [deps.SpecialFunctions.extensions]
     SpecialFunctionsChainRulesCoreExt = "ChainRulesCore"
 
+[[deps.SpecializedDeepcopy]]
+git-tree-sha1 = "83c49ada5de4528ed636619317bbe4646542095b"
+registries = "General"
+uuid = "d9f839d0-568b-4a2d-afd8-98575451154f"
+version = "0.2.2"
+weakdeps = ["FunctionWrappers", "PreallocationTools", "SharedArrays", "SparseArrays"]
+
+    [deps.SpecializedDeepcopy.extensions]
+    SpecializedDeepcopyFunctionWrappersExt = "FunctionWrappers"
+    SpecializedDeepcopyPreallocationToolsExt = "PreallocationTools"
+    SpecializedDeepcopySharedArraysExt = "SharedArrays"
+    SpecializedDeepcopySparseArraysExt = "SparseArrays"
+
 [[deps.StarAlgebras]]
 deps = ["LinearAlgebra", "MutableArithmetics", "SparseArrays"]
 git-tree-sha1 = "95c5ea2eef117ba1310ee14aa1737d3ea2d262ae"
@@ -6459,10 +6616,10 @@ version = "2.5.5"
 
 [[deps.StaticArrays]]
 deps = ["LinearAlgebra", "PrecompileTools", "Random", "StaticArraysCore"]
-git-tree-sha1 = "8a8a52f887f38d44014e24ee46b8a7311c625f6d"
+git-tree-sha1 = "e2d2ac3446375f17ddd340b197c2ea9fffbb6daa"
 registries = "General"
 uuid = "90137ffa-7385-5640-81b9-e52037218182"
-version = "1.9.24"
+version = "1.9.26"
 weakdeps = ["ChainRulesCore", "Statistics"]
 
     [deps.StaticArrays.extensions]
@@ -6495,29 +6652,29 @@ version = "1.8.0"
 
 [[deps.StatsBase]]
 deps = ["AliasTables", "DataAPI", "DataStructures", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Missings", "Printf", "Random", "SortingAlgorithms", "SparseArrays", "Statistics", "StatsAPI"]
-git-tree-sha1 = "adb9da019510162e67a4493fc235c23203d8b09e"
+git-tree-sha1 = "85faad09701372d7cbd37f3d1acdc06986d495dc"
 registries = "General"
 uuid = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
-version = "0.34.13"
+version = "0.34.14"
 
 [[deps.StatsFuns]]
 deps = ["HypergeometricFunctions", "IrrationalConstants", "LogExpFunctions", "Reexport", "Rmath", "SpecialFunctions"]
-git-tree-sha1 = "91a5737baed20ee31f3faea0e51f57461f6a689e"
+git-tree-sha1 = "8e2409a154c54afbd3d1a0c1da97d5e7e4397f26"
 registries = "General"
 uuid = "4c63d2b9-4356-54db-8cca-17b64c39e42c"
-version = "2.2.1"
+version = "2.3.1"
 weakdeps = ["ChainRulesCore", "InverseFunctions"]
 
     [deps.StatsFuns.extensions]
-    StatsFunsChainRulesCoreExt = "ChainRulesCore"
-    StatsFunsInverseFunctionsExt = "InverseFunctions"
+    ChainRulesCoreExt = "ChainRulesCore"
+    InverseFunctionsExt = "InverseFunctions"
 
 [[deps.StochasticDiffEqCore]]
 deps = ["ADTypes", "Adapt", "ArrayInterface", "CommonSolve", "DiffEqBase", "DiffEqNoiseProcess", "FastPower", "FiniteDiff", "ForwardDiff", "JumpProcesses", "LinearAlgebra", "Logging", "MuladdMacro", "OrdinaryDiffEqCore", "Random", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "SimpleNonlinearSolve", "SparseArrays", "StaticArrays", "StochasticDiffEqLevyArea"]
-git-tree-sha1 = "0c59edcc1d619c58a5fdba92b14d47d44590d713"
+git-tree-sha1 = "fddbd80c15f8ac10154c9a3805d7888a32458cce"
 registries = "General"
 uuid = "19c5a474-6cd1-4a5f-be79-46dc34e54d7f"
-version = "2.2.5"
+version = "2.2.7"
 
 [[deps.StochasticDiffEqHighOrder]]
 deps = ["DiffEqBase", "DiffEqNoiseProcess", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "RecursiveArrayTools", "Reexport", "SciMLBase", "StaticArrays", "StochasticDiffEqCore"]
@@ -6566,17 +6723,17 @@ weakdeps = ["PrettyTables"]
 
 [[deps.SymbolicLimits]]
 deps = ["PrecompileTools", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "cdf3f5760ff2ece5abe16f26a92a3f7da0eb8276"
+git-tree-sha1 = "f2c8acdb1621c93a07842de4b65260e74e95897a"
 registries = "General"
 uuid = "19f23fe9-fdab-4a78-91af-e7b7767979c3"
-version = "1.2.2"
+version = "1.2.3"
 
 [[deps.SymbolicUtils]]
 deps = ["AbstractTrees", "ArrayInterface", "Combinatorics", "ConstructionBase", "DataStructures", "DocStringExtensions", "DynamicPolynomials", "EnumX", "ExproniconLite", "Graphs", "LinearAlgebra", "MacroTools", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "OrderedCollections", "PrecompileTools", "ReadOnlyArrays", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "TaskLocalValues", "TermInterface", "WeakCacheSets"]
-git-tree-sha1 = "2a3ffe75ff5ef6ac20c5cf3b94e6367688dfdcb1"
+git-tree-sha1 = "88471839cd63a848a471c5b070e8e3668d49e50a"
 registries = "General"
 uuid = "d1185830-fcd6-423d-90d6-eec64667417b"
-version = "4.56.1"
+version = "4.56.4"
 
     [deps.SymbolicUtils.extensions]
     SymbolicUtilsChainRulesCoreExt = "ChainRulesCore"
@@ -6592,10 +6749,10 @@ version = "4.56.1"
 
 [[deps.Symbolics]]
 deps = ["ADTypes", "AbstractPlutoDingetjes", "ArrayInterface", "Bijections", "CommonWorldInvalidations", "ConstructionBase", "DataStructures", "DiffRules", "DocStringExtensions", "DomainSets", "DynamicPolynomials", "IntervalSets", "Libdl", "LinearAlgebra", "LogExpFunctions", "MacroTools", "Markdown", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "PrecompileTools", "Preferences", "Primes", "RecipesBase", "RuntimeGeneratedFunctions", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "SymbolicLimits", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "49a65a35d6fb99d152ad7266f8acd278da7e8d83"
+git-tree-sha1 = "e2a328c3f7ea41dab835a72f93560aed089fce01"
 registries = "General"
 uuid = "0c5d862f-8b57-4792-8d23-62f2024744c7"
-version = "7.48.0"
+version = "7.52.0"
 
     [deps.Symbolics.extensions]
     SymbolicsD3TreesExt = "D3Trees"
@@ -6779,17 +6936,17 @@ version = "2.13.9+0"
 
 [[deps.XZ_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "e52eca002a11c30a858185efdfb15311e1c7a6bf"
+git-tree-sha1 = "fa1ee5ad9fa54c034e5b076efb2040a271bfd891"
 registries = "General"
 uuid = "ffd25f8a-64ca-5728-b0f7-c24cf3aae800"
-version = "5.8.4+0"
+version = "5.8.5+0"
 
 [[deps.Xorg_libX11_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Xorg_libxcb_jll", "Xorg_xtrans_jll"]
-git-tree-sha1 = "ce91b54a5f90c4f27df6950706234b34e49cf79e"
+git-tree-sha1 = "e975c358830aa5e4b102417c6a966d2a0bdc1940"
 registries = "General"
 uuid = "4f6342f7-b3d2-589e-9d20-edeb45f2b2bc"
-version = "1.8.14+0"
+version = "1.8.14+1"
 
 [[deps.Xorg_libXau_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -6993,7 +7150,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═03ade87a-a030-4ba3-b0c8-ee7db257c4d2
 # ╠═a3a48a57-0a06-44bc-bdb7-f92382b5b88d
 # ╟─ea06e1f7-7d20-46cd-8a27-378e6a11e95e
-# ╟─477c8f59-97d1-405d-a1c8-64b7e0b9119f
+# ╟─1f33e4c5-3ec3-4f96-98ff-744171dde652
 # ╟─08e05c65-06a2-4560-92eb-b014dc7c3d70
 # ╟─2235689d-9c83-4907-aa17-c2624fbeb68d
 # ╟─df8a9449-851c-4546-97a7-7fd4a270a867
