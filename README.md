@@ -23,4 +23,3 @@ The notebooks in this repo, can be view as static HTML files [here](https://ezeq
 - `02_codegen.jl`: Generation of C code.
 - `03_testing.jl`: Tests and error calculations.
 - `04_plots.jl`: Plots.
-- `05_montecarlo.jl`: Montecarlo simulation.

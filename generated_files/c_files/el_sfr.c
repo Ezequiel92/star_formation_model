@@ -688,8 +688,8 @@ static int integrate_ode(double *ic, double *parameters, double it)
         &sys,
         gsl_odeiv2_step_msadams,
         it * 1e-4,
-        1e-10,
-        0.0
+        ODE_ABSTOL,
+        ODE_RELTOL
     );
 
     int status = gsl_odeiv2_driver_apply(driver, &t0, it, ic);

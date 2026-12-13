@@ -332,7 +332,7 @@ md"""
 For the formation of stars we will use the notation and definitions commonly used in the field ([McKee2007](https://doi.org/10.1146/annurev.astro.45.051806.110602), [Krumholz2014](https://doi.org/10.1016/j.physrep.2014.02.001), [Krumholz2019](https://doi.org/10.1146/annurev-astro-091918-104430)).
 
 In particular, we will follow [Krumholz2005](https://doi.org/10.1086/431734), but
-assuming only a dependence on the mass of molecular gas, as in [Millan-Irigoyen2020](https://doi.org/10.1093/mnras/staa635), instead of the total amount of gas
+assuming only a dependence on the mass of molecular gas, as in [Millán-Irigoyen2020](https://doi.org/10.1093/mnras/staa635), instead of the total amount of gas
 
 $\begin{equation}
 	\mathrm{SFR} = \frac{\mathrm{d}}{\mathrm{d}t} M_s = \frac{M_m}{\tau_\mathrm{star}} \, ,
@@ -374,7 +374,7 @@ Notice that, unlike condensation, star formation is not a two-body process ($\ps
 
 ### Efficiency per free-fall time
 
-In LOZ25 we adopted $\epsilon_\text{ff} = 1$, with $t_\text{ff}$ evaluated at $\rho_\mathrm{cell}$, arguing that star formation is self-regulated by the coupled evolution of the gas phases. However, as $\psi \propto f_m$, every cell has $M_m / \mathrm{SFR} = \tau_\mathrm{star} = t_\text{ff} / \epsilon_\text{ff}$, whatever the value of $f_m$ the ODEs reach, so $\epsilon_\text{ff}$ is not absorbed by the self-regulation, it sets the molecular content of the gas (see also [Semenov2017](https://doi.org/10.3847/1538-4357/aa8096)). With $\epsilon_\text{ff} = 1$, the molecular gas is consumed in $\approx 50 \, \mathrm{Myr}$ at $\rho_\mathrm{cell} = 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}}$, while the observed molecular depletion times of nearby galaxies are $\approx 2 \, \mathrm{Gyr}$ ([Bigiel2008](https://doi.org/10.1088/0004-6256/136/6/2846), [Leroy2013](https://doi.org/10.1088/0004-6256/146/2/19), [Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f)).
+In [LOZ25](https://doi.org/10.1051/0004-6361/202554860) we adopted $\epsilon_\text{ff} = 1$, with $t_\text{ff}$ evaluated at $\rho_\mathrm{cell}$, arguing that star formation is self-regulated by the coupled evolution of the gas phases. However, as $\psi \propto f_m$, every cell has $M_m / \mathrm{SFR} = \tau_\mathrm{star} = t_\text{ff} / \epsilon_\text{ff}$, whatever the value of $f_m$ the ODEs reach, so $\epsilon_\text{ff}$ is not absorbed by the self-regulation, it sets the molecular content of the gas (see also [Semenov2017](https://doi.org/10.3847/1538-4357/aa8096)). With $\epsilon_\text{ff} = 1$, the molecular gas is consumed in $\approx 50 \, \mathrm{Myr}$ at $\rho_\mathrm{cell} = 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}}$, while the observed molecular depletion times of nearby galaxies are $\approx 2 \, \mathrm{Gyr}$ ([Bigiel2008](https://doi.org/10.1088/0004-6256/136/6/2846), [Leroy2013](https://doi.org/10.1088/0004-6256/146/2/19), [Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f)).
 
 The efficiency $\epsilon_\text{ff}$ is a property of the molecular gas, defined with respect to the free-fall time at its own density, so we take it from observations that resolve that density. [Leroy2017](https://doi.org/10.3847/1538-4357/aa7fef) measure $\epsilon_\text{ff} = 0.30$ -- $0.36\%$ in M51, with the molecular gas resolved at $40 \, \mathrm{pc}$ and a depletion time of $1.5$ -- $1.7 \, \mathrm{Gyr}$. The free-fall time implied by their measurement, $\approx 5 \, \mathrm{Myr}$, corresponds to $n_\mathrm{H} \approx 50$ -- $100 \, \mathrm{cm^{-3}}$, the density of molecular clouds that the model assigns to the molecular gas. This agrees with the $0.7\%$ found by [Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f) for 14 nearby galaxies, once rescaled ($\epsilon_\text{ff} \propto \rho^{-1/2}$ at fixed depletion time) from the lower density they assume for the molecular gas ($\approx 18 \, m_\mathrm{p} \, \mathrm{cm^{-3}}$), and it is below the $\sim 1.5$ -- $1.8\%$ of individual Galactic clouds, whose measurements focus on their densest, actively star-forming parts ([Utomo2018](https://doi.org/10.3847/2041-8213/aacf8f)). We adopt $\epsilon_\text{ff} = 0.0035$.
 
@@ -407,7 +407,7 @@ Neither $\epsilon_\text{ff}$ nor $C_\rho$ is calibrated against the observed dep
 md"""
 ## Recombination
 
-The rate of recombination for hydrogen can be written as ([Osterbrock2006](http://www.worldcat.org/oclc/60611705), [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55), [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x), [Millan-Irigoyen2020](https://doi.org/10.1093/mnras/staa635))
+The rate of recombination for hydrogen can be written as ([Osterbrock2006](http://www.worldcat.org/oclc/60611705), [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55), [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x), [Millán-Irigoyen2020](https://doi.org/10.1093/mnras/staa635))
 
 $\begin{equation}
     \frac{\mathrm{d}}{\mathrm{d}t} n_a \biggr\rvert_\mathrm{recombination} = \alpha_\mathrm{H} \, n_e \, n_i \, ,
@@ -554,7 +554,7 @@ The values used in the literature range between $1$ and $100$:
 | [Davé2016](https://doi.org/10.1093/mnras/stw1862) | Section 2.3 | $30$ | Section 2.10 |
 | [Trayford2026](https://doi.org/10.1093/mnras/staf2040) | Section 3.8 | $1$ to $100$ (density-dependent) | Section 2.5 |
 
-In LOZ25, $C_\rho = 100$ was a calibration parameter, as it only entered the condensation rate. Now it also multiplies the dust accretion rate and sets the density of the star-forming gas (see the section Star formation), so we check that this value is consistent with the structure of the ISM. As the cells of a cosmological simulation are much larger than molecular clouds, $C_\rho$ combines two levels of unresolved structure: the contrast between the clouds and the mean density of the ISM, $\sim 30$ -- $100$ in the Milky Way ([Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69), citing pg. 29 of [Lada1999](https://scixplorer.org/abs/1999ASIC..540.....L)), and the density structure inside the clouds, with a clumping factor of $\sim 3$ -- $10$ for the lognormal density distribution of supersonic turbulence ([Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55)) that reaches $\sim 100$ -- $300$ for compressive forcing ([Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x), their Fig. 7). Their product, weighted by the mass fraction in clouds ($\sim 0.5$), gives $C_\rho \sim 50$ -- $500$. Our value is within this range, at the upper end of the values used in other simulations (table above), and places the gas of a cell with the mean density of a Milky Way-like disc ($n_\mathrm{H} \approx 0.5$ -- $1 \, \mathrm{cm^{-3}}$) at $n_\mathrm{H} \approx 50$ -- $100 \, \mathrm{cm^{-3}}$, the density of Galactic molecular clouds.
+In [LOZ25](https://doi.org/10.1051/0004-6361/202554860), $C_\rho = 100$ was a calibration parameter, as it only entered the condensation rate. Now it also multiplies the dust accretion rate and sets the density of the star-forming gas (see the section Star formation), so we check that this value is consistent with the structure of the ISM. As the cells of a cosmological simulation are much larger than molecular clouds, $C_\rho$ combines two levels of unresolved structure: the contrast between the clouds and the mean density of the ISM, $\sim 30$ -- $100$ in the Milky Way ([Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69), citing pg. 29 of [Lada1999](https://scixplorer.org/abs/1999ASIC..540.....L)), and the density structure inside the clouds, with a clumping factor of $\sim 3$ -- $10$ for the lognormal density distribution of supersonic turbulence ([Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55)) that reaches $\sim 100$ -- $300$ for compressive forcing ([Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x), their Fig. 7). Their product, weighted by the mass fraction in clouds ($\sim 0.5$), gives $C_\rho \sim 50$ -- $500$. Our value is within this range, at the upper end of the values used in other simulations (table above), and places the gas of a cell with the mean density of a Milky Way-like disc ($n_\mathrm{H} \approx 0.5$ -- $1 \, \mathrm{cm^{-3}}$) at $n_\mathrm{H} \approx 50$ -- $100 \, \mathrm{cm^{-3}}$, the density of Galactic molecular clouds.
 
 This only fixes the order of magnitude of $C_\rho$. A single value for every cell is an approximation: $C_\rho$ should depend on the resolution and on the local conditions (e.g. the density-dependent values of [Trayford2026](https://doi.org/10.1093/mnras/staf2040)), and a constant clumping factor overestimates the formation of $\mathrm{H}_2$ once the gas is more than $\sim 30\%$ molecular ([Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x)).
 
@@ -607,7 +607,7 @@ md"""
 
 The initial mass function $\phi(m)$ describes the number of stars formed per unit mass interval, i.e. $\phi(m) \, \mathrm{d}m$ is the number of stars with initial masses in the range $[m, m + \mathrm{d}m]$.
 
-We use the IMF of single stars of [Chabrier2003](https://doi.org/10.1086/374879), as given in eq. A4 of [Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) (Appendix A)
+We use the IMF of single stars of [Chabrier2003](https://doi.org/10.1086/374879), as given in eq. A4 of [Millán-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) (Appendix A)
 
 $\begin{equation}
     \phi(m) =
@@ -626,7 +626,7 @@ $\begin{align}
     m_\mathrm{max} &= 100 \, \mathrm{M_\odot} \, .
 \end{align}$
 
-With these amplitudes, $\phi(m)$ has a small jump at $1 \, \mathrm{M_\odot}$, where the log-normal part gives $0.0190$ and the power law $0.0193$ (a difference below $2\%$). Notice also that eq. A4 of [Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) is printed with $\log m + \log 0.079$, which is a typo, as it would put the peak of the log-normal part at $12.7 \, \mathrm{M_\odot}$.
+With these amplitudes, $\phi(m)$ has a small jump at $1 \, \mathrm{M_\odot}$, where the log-normal part gives $0.0190$ and the power law $0.0193$ (a difference below $2\%$). Notice also that eq. A4 of [Millán-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) is printed with $\log m + \log 0.079$, which is a typo, as it would put the peak of the log-normal part at $12.7 \, \mathrm{M_\odot}$.
 
 The overall amplitude is irrelevant, because every quantity we derive from $\phi(m)$ is divided by the total mass of the stellar population
 
@@ -634,7 +634,7 @@ $\begin{equation}
     M = \int_{m_\mathrm{low}}^{m_\mathrm{max}} m \, \phi(m) \, \mathrm{d}m \, ,
 \end{equation}$
 
-as in [Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) (eq. A5), where the IMF is normalized to a total mass of $1 \, \mathrm{M_\odot}$.
+as in [Millán-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969) (eq. A5), where the IMF is normalized to a total mass of $1 \, \mathrm{M_\odot}$.
 """
   ╠═╡ =#
 
@@ -699,7 +699,7 @@ end;
 md"""
 ## Photodissociation and photoionization
 
-We define the disassociated mass rate per unit of created stellar mass as
+We define the dissociated mass rate per unit of created stellar mass as
 
 $\begin{equation}
     \eta_\mathrm{diss}^* = \frac{\dot{M}_\mathrm{diss}}{\mathrm{SFR}}  \, ,
@@ -720,7 +720,7 @@ $\begin{align}
 
 where $\dot{N}_\mathrm{diss}$ is the number of photodissociating photons produced per unit time (in the Lyman-Werner band, $911.6 \, \mathrm{Å}$ to $1107 \, \mathrm{Å}$), $\dot{N}_\mathrm{ion}$ is the number of ionizing photons produced per unit time (between $0$ and $911.6 \, \mathrm{Å}$), $c_\mathrm{diss}$ and $c_\mathrm{ion}$ are mass conversion factors per photon, and $\tau_\mathrm{diss}$ and $\tau_\mathrm{ion}$ are the optical depths for dissociating and ionizing radiation, respectively.
 
-The exponential attenuation terms, $1 - e^{-\tau}$, represent the probability that a photon is absorbed in the cell and thus can contribute to dissociation or ionization event. In an optically thick regime, nearly all photons interact, whereas in an optically thin medium, most photons escape without interaction.
+The exponential attenuation terms, $1 - e^{-\tau}$, represent the probability that a photon is absorbed in the cell and thus can contribute to a dissociation or ionization event. In an optically thick regime, nearly all photons interact, whereas in an optically thin medium, most photons escape without interaction.
 
 The optical depth $\tau$ depends on the number density of the absorbing species ($n$), the interaction cross-section ($\sigma$), and the characteristic path length through the gas cell ($l_c$)
 
@@ -944,7 +944,7 @@ where $L_\lambda(t', Z)$ is the luminosity per unit of wavelength of a stellar p
 
 The luminosity depends not only on the age and metallicity of the population, but also on the initial mass function (IMF), so in principle for each IMF, $t'$, and $Z$ we have a function of luminosity versus $\lambda$.
 
-Using the values from $\texttt{HR-pyPopStar}$ ([Millan-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969)) we compute a table of $Q$ for the IMF of [Chabrier2003](https://doi.org/10.1086/374879) (see the section Initial Mass Function), four metallicities ($0.004$, $0.008$, $0.02$, and $0.05$) and more than a hundred ages ranging from $0.1 \, \mathrm{Myr}$ to $15 \, \mathrm{Gyr}$. We use the total (stellar + nebular) SEDs. The nebular continuum contributes less than $10^{-5}$ of the photons in both bands, so the total and the stellar SEDs give the same $Q$.
+Using the values from $\texttt{HR-pyPopStar}$ ([Millán-Irigoyen2021](https://doi.org/10.1093/mnras/stab1969)) we compute a table of $Q$ for the IMF of [Chabrier2003](https://doi.org/10.1086/374879) (see the section Initial Mass Function), four metallicities ($0.004$, $0.008$, $0.02$, and $0.05$) and more than a hundred ages ranging from $0.1 \, \mathrm{Myr}$ to $15 \, \mathrm{Gyr}$. We use the total (stellar + nebular) SEDs. The nebular continuum contributes less than $10^{-5}$ of the photons in both bands, so the total and the stellar SEDs give the same $Q$.
 """
   ╠═╡ =#
 
@@ -1231,14 +1231,17 @@ end;
 # Range of saturation values (age >> 100 Myr) for η_diss and η_ion
 #####################################################################################
 let
-	low_Z  = round.(compute_η(15000.0, 0.0); sigdigits=5)
-	high_Z = round.(compute_η(15000.0, 0.2); sigdigits=5)
+	Z_start = Q_metals[1]
+	Z_end = Q_metals[end]
 
-	println("η_diss(Z = 0.0) = $(low_Z[1])")
-	println("η_diss(Z = 0.2) = $(high_Z[1])")
+	low_Z  = round.(compute_η(15000.0, Q_metals[1]); sigdigits=5)
+	high_Z = round.(compute_η(15000.0, Z_end); sigdigits=5)
+
+	println("η_diss(Z = $(Q_metals[1]) = $(low_Z[1])")
+	println("η_diss(Z = $(Z_end)) = $(high_Z[1])")
 	println()
-	println("η_ion(Z = 0.0) = $(low_Z[2])")
-	println("η_ion(Z = 0.2) = $(high_Z[2])")
+	println("η_ion(Z = $(Q_metals[1])) = $(low_Z[2])")
+	println("η_ion(Z = $(Z_end)) = $(high_Z[2])")
 end
   ╠═╡ =#
 
@@ -1629,7 +1632,7 @@ $\begin{equation}
 	\left. \frac{\mathrm{d}}{\mathrm{d}t} f_m(t)\right|_{\mathrm{LWB}} = -f_m(t) \int_{LW} \sigma_\mathrm{pd}(\nu) \, \frac{F_\nu}{h \, \nu} \, \mathrm{d}\nu =: -f_m(t) \, \Gamma_\mathrm{LWB}(z) \, .
 \end{equation}$
 
-Assuming an homogeneous background field we can write the energy flux as
+Assuming a homogeneous background field we can write the energy flux as
 
 $\begin{equation}
 	F_\nu = 4\pi \, J_\nu \, ,
@@ -1764,7 +1767,7 @@ $\begin{equation}
 
 where $q_Z(m)$ is the sum of the net yields of all metals, as a fraction of the initial mass of the star, and $Z$ is the metallicity with which it formed.
 
-The expressions for $R$ and $Z_\mathrm{SN}$ were taken from [_Nucleosynthesis and Chemical Evolution of Galaxies_](https://doi.org/10.1017/CBO9780511812170) by Bernard Pagel (eq. 7.24 and 7.26), and [_Chemical Evolution
+The expressions for $R$ and $Z_\mathrm{SN}$ were taken from [_Nucleosynthesis and Chemical Evolution of Galaxies_](https://doi.org/10.1017/CBO9780511812170) by Bernard Pagel (eqs. 7.24 and 7.26), and [_Chemical Evolution
 of Galaxies_](https://doi.org/10.1007/978-94-010-0967-6) by Francesca Matteucci (eq. 2.74).
 
 We use the mass limits:
@@ -1785,20 +1788,20 @@ To compute $R$ and $Z_\mathrm{SN}$ we use the stellar yields of [Portinari1998](
 #
 # Arguments
 #
-#     path:     Path to the files with the SED data
+#     path:     Path to the files with the stellar-yield data
 #     sy_model: Target stellar yield model
 #     header:   Column names of the files
-#     metals:   Columns names of the metal yields
+#     metals:   Column names of the metal yields
 #     skipto:   First row with data
 #
 # Returns
 #
 #     A dataframe with columns:
 #
-#       :Z      -> Metallicity of the stellar population modeled by the IMF
-#       :ms     -> Stellar mass
-#       :m_rem  -> Remnant mass, after stellar death
-#       :fz_rem -> Fraction of the stellar mass ejected as metals to the ISM
+#       :Z       -> Metallicity of the stellar population modeled by the IMF
+#       :ms      -> Stellar mass
+#       :m_rem   -> Remnant mass, after stellar death
+#       :fz_ejec -> Fraction of the stellar mass ejected as metals to the ISM
 ##################################################################################
 function compute_sy(
 	path::String,
@@ -1843,7 +1846,7 @@ function compute_sy(
 	# Parse the filenames
 	filenames = @. uppercase(getindex(split(basename(files), "."), 1))
 
-	# Read only the files for the target IMF
+	# Read only the files for the target yield model
 	target_file = files[findfirst(filenames .== sy_model)]
 
 	# Load the data
@@ -1997,14 +2000,14 @@ md"""
 
 The main mechanisms contributing to dust destruction are sputtering, collisions with cosmic rays, shocks from supernova (SN) explosions, and radiative torques in the presence of intense, anisotropic radiation fields. In this work, we will neglect astration, i.e., the incorporation of dust into stars during star formation.
 
-[Millan-Irigoyen2020](https://doi.org/10.1093/mnras/staa635) summarized the various physical processes responsible for dust destruction using a single effective timescale, $\tau_\mathrm{dd} \sim 0.8 - 1.8 \, \mathrm{Gyr}$.
+[Millán-Irigoyen2020](https://doi.org/10.1093/mnras/staa635) summarized the various physical processes responsible for dust destruction using a single effective timescale, $\tau_\mathrm{dd} \sim 0.8 - 1.8 \, \mathrm{Gyr}$.
 
 We will follow [McKinnon2016](https://doi.org/10.1093/mnras/stw253) and compute $\tau_\mathrm{dd}$ from the Taylor-von Neumann-Sedov blast wave model. Assuming that the main mechanism of dust destruction is SNII shocks, $\tau_\mathrm{dd}$ can be written as (eq. 7 in [McKinnon2016](https://doi.org/10.1093/mnras/stw253)),
 
 $\begin{equation}
 	\tau_\mathrm{dd} = \frac{M_\mathrm{cell}}{\epsilon \, \gamma \, M_s(100)} \, ,
 \end{equation}$
-where $M_\mathrm{cell}$ is the mass of the gas cell, $\epsilon$ is the efficiency with which grains are destroyed in SN shocks, $\gamma$ is the local Type II SN rate, and $M_s(100)$ is the mass of gas shocked to at least $100 \, \mathrm{km \, s^{−1}}$. [McKinnon2016](https://doi.org/10.1093/mnras/stw253) take $\epsilon = 0.3$, but they note that there is a range of physically plausible values. We adopt $\epsilon = 0.1$, the empirical value estimated by [McKee1989](https://doi.org/10.1017/S0074180900125434) and used by [Aoyama2017](https://doi.org/10.1093/mnras/stw3061), [Hirashita2019](https://doi.org/10.1093/mnras/sty2838) (Section 2.2), and [Granato2021](https://doi.org/10.1093/mnras/stab362) (Section 2.3.4). These are the same works on which we will base our dust condensation efficiency for SNe, $\delta_\text{d}$ (see the section Dust production by stars), so dust production and destruction by SNe come from a consistent set of parameters.
+where $M_\mathrm{cell}$ is the mass of the gas cell, $\epsilon$ is the efficiency with which grains are destroyed in SN shocks, $\gamma$ is the local Type II SN rate, and $M_s(100)$ is the mass of gas shocked to at least $100 \, \mathrm{km \, s^{-1}}$. [McKinnon2016](https://doi.org/10.1093/mnras/stw253) take $\epsilon = 0.3$, but they note that there is a range of physically plausible values. We adopt $\epsilon = 0.1$, the empirical value estimated by [McKee1989](https://doi.org/10.1017/S0074180900125434) and used by [Aoyama2017](https://doi.org/10.1093/mnras/stw3061), [Hirashita2019](https://doi.org/10.1093/mnras/sty2838) (Section 2.2), and [Granato2021](https://doi.org/10.1093/mnras/stab362) (Section 2.3.4). These are the same works on which we will base our dust condensation efficiency for SNe, $\delta_\text{d}$ (see the section Dust production by stars), so dust production and destruction by SNe come from a consistent set of parameters.
 
 The swept-up mass, $M_s(100)$, can be obtained from the Taylor-von Neumann-Sedov theory:
 
@@ -2039,7 +2042,7 @@ $\begin{equation}
 	M_s = \frac{4\pi}{3} \, \xi^{5} \, \frac{4}{25} \, \frac{E}{v_s^2} \, .
 \end{equation}$
 
-Using $E = 1.09 \times 10^{51} \, \mathrm{erg}$ (Table 2 in [McKinnon2016](https://doi.org/10.1093/mnras/stw253)) and the fiducial velocity $v_s = 100 \, \mathrm{km \, s^{−1}}$ we get
+Using $E = 1.09 \times 10^{51} \, \mathrm{erg}$ (Table 2 in [McKinnon2016](https://doi.org/10.1093/mnras/stw253)) and the fiducial velocity $v_s = 100 \, \mathrm{km \, s^{-1}}$ we get
 
 $\begin{equation}
 	M_s = 7443.3 \, \mathrm{M_\odot} \, ,
@@ -2049,6 +2052,7 @@ i.e. $6829 \, \mathrm{M_\odot}$ per $10^{51} \, \mathrm{erg}$, which reproduces 
 $\begin{equation}
 	M_s(100) = E / (\sigma \, v_s^2) = 6800 \, \mathrm{M_\odot} \, (E / 10^{51} \, \mathrm{erg}) \, ,
 \end{equation}$
+where $\sigma = 75 / (16 \pi \, \xi^5) \simeq 0.736$ is the dimensionless constant that collects the numerical factors of the Sedov solution above (not to be confused with the cross sections $\sigma$ used elsewhere in this notebook),
 
 of [McKee1989](https://doi.org/10.1017/S0074180900125434) (eq. 6), used in [McKinnon2016](https://doi.org/10.1093/mnras/stw253) (eq. 8), [Hirashita2019](https://doi.org/10.1093/mnras/sty2838), and [Granato2021](https://doi.org/10.1093/mnras/stab362).
 
@@ -2133,8 +2137,7 @@ md"""
 
 ### Dust production by stars
 
-After supernova explosions, the ISM is enriched with both metals and dust. To model dust production from SNe, one can either adopt tabulated dust yields for different SN types (e.g. [Millan-Irigoyen2020](https://doi.org/10.1093/mnras/staa635)), or assume that a fixed fraction of the metal yields condenses into dust via an effective condensation efficiency (e.g. [Aoyama2017](https://doi.org/10.1093/mnras/stw3061), [Hirashita2019](https://doi.org/10.1093/mnras/sty2838), [Granato2021](https://doi.org/10.1093/mnras/stab362), [Choban2026](
-https://doi.org/10.48550/arXiv.2603.08504)). The former approach attempts to capture the complex microphysics of dust formation in stellar ejecta, while the latter provides a simplified, phenomenological prescription. Given the large theoretical and observational uncertainties in SN dust yields (arising from processes such as reverse-shock destruction and poorly constrained condensation conditions) we adopt the simpler approach, encapsulating the relevant physics in a single parameter, the dust condensation efficiency $\delta_\text{d}$.
+After supernova explosions, the ISM is enriched with both metals and dust. To model dust production from SNe, one can either adopt tabulated dust yields for different SN types (e.g. [Millán-Irigoyen2020](https://doi.org/10.1093/mnras/staa635)), or assume that a fixed fraction of the metal yields condenses into dust via an effective condensation efficiency (e.g. [Aoyama2017](https://doi.org/10.1093/mnras/stw3061), [Hirashita2019](https://doi.org/10.1093/mnras/sty2838), [Granato2021](https://doi.org/10.1093/mnras/stab362), [Choban2026](https://doi.org/10.1093/mnras/stag1020)). The former approach attempts to capture the complex microphysics of dust formation in stellar ejecta, while the latter provides a simplified, phenomenological prescription. Given the large theoretical and observational uncertainties in SN dust yields (arising from processes such as reverse-shock destruction and poorly constrained condensation conditions) we adopt the simpler approach, encapsulating the relevant physics in a single parameter, the dust condensation efficiency $\delta_\text{d}$.
 
 This contribution to the overall dust budget is expected to be most relevant at early times (i.e. high redshift and low metallicity), whereas at later stages (low redshift and high metallicity) dust growth by accretion of gas-phase metals onto pre-existing grains dominates, rendering the results largely insensitive to the assumed SN condensation efficiency ([Inoue2011](https://doi.org/10.5047/eps.2011.02.013), [Valiante2011](https://doi.org/10.1111/j.1365-2966.2011.19168.x)).
 
@@ -2152,7 +2155,7 @@ const δ_d = 0.1;
 md"""
 ### Dust accretion
 
-Following [Millan-Irigoyen2020](https://doi.org/10.1093/mnras/staa635), dust grows by the accretion of gas-phase metals onto pre-existing grains. Here we derive the accretion term, based on [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) (Section 2.1), [Hirashita2011](https://doi.org/10.1111/j.1365-2966.2011.19131.x) (Section 2), and [Hirashita1999](https://scixplorer.org/abs/1999A&A...344L..87H). We use $\mathrm{X}$ for the key element of each grain species, $Z_\mathrm{X}$ for its mass fraction in the cell, $n_\mathrm{X}$ for its gas-phase number density, and $\mathcal{N}_\mathrm{X}(a)$ for the grain size distribution.
+Following [Millán-Irigoyen2020](https://doi.org/10.1093/mnras/staa635), dust grows by the accretion of gas-phase metals onto pre-existing grains. Here we derive the accretion term, based on [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) (Section 2.1), [Hirashita2011](https://doi.org/10.1111/j.1365-2966.2011.19131.x) (Section 2), and [Hirashita1999](https://scixplorer.org/abs/1999A&A...344L..87H). We use $\mathrm{X}$ for the key element of each grain species, $Z_\mathrm{X}$ for its mass fraction in the cell, $n_\mathrm{X}$ for its gas-phase number density, and $\mathcal{N}_\mathrm{X}(a)$ for the grain size distribution.
 
 #### Microscopic relations
 
@@ -2549,7 +2552,7 @@ $\begin{equation}
 
 Cells without Si and C have no dust and no accretion, so we set $C_\mathrm{dg} = 0$, and $f_d^\mathrm{max} = 1$ in the ODEs to avoid dividing by zero.
 
-As $f_d^\mathrm{max}$ is kept constant during the integration, dust produced by SNe can exceed it in cells with very low metallicity. Accretion can only add metals to the grains, so in the ODEs we use $\xi = \max(0, 1 - f_d / f_d^\mathrm{max})$. Which means that above $f_d^\mathrm{max}$ there is nothing left to accrete, and the term is $0$ instead of turning dust back into metals. For $0 \leq f_d \leq f_d^\mathrm{max}$ this is the expression above.
+As $f_d^\mathrm{max}$ is kept constant during the integration, dust produced by SNe can exceed it in cells with very low metallicity. Accretion can only add metals to the grains, so in the ODEs we use $\xi = \max(0, 1 - f_d / f_d^\mathrm{max})$. This means that above $f_d^\mathrm{max}$ there is nothing left to accrete, and the term is $0$ instead of turning dust back into metals. For $0 \leq f_d \leq f_d^\mathrm{max}$ this is the expression above.
 
 The metallicity and the Si and C abundances computed by $\texttt{AREPO}$ can have unphysical values (e.g. slightly negative, or inconsistent with each other) when they are close to $0$. So, before computing the initial conditions and the accretion parameters, they are clamped at $0$, cells with $Z < 10^{-10}$ (about $10^{-8} \, Z_\odot$) are considered pristine ($Z = Z_\mathrm{Si} = Z_\mathrm{C} = 0$), and $Z_\mathrm{Si}$ and $Z_\mathrm{C}$ are scaled down if their sum exceeds $Z$.
 """
@@ -2604,7 +2607,7 @@ md"## Jacobian"
 #
 # Arguments
 #
-#     system: ODE system. This function should follows the API requirements of
+#     system: ODE system. This function should follow the API requirements of
 #             DifferentialEquations.jl
 #
 # Returns
@@ -2620,7 +2623,7 @@ function construct_jacobian(system::Function)::Matrix{Function}
 	# Compute the Jacobian symbolically
     jac = Symbolics.jacobian(S_dydt, S_ic)
 
-    # Transform the symbolic expresions into julia functions
+    # Transform the symbolic expressions into Julia functions
     return [
         build_function(jac[i, j], S_ic, S_parameters, S_t, expression=Val{false}) for
         i in 1:N_EQU, j in 1:N_EQU
@@ -2732,7 +2735,7 @@ where $f_\mathrm{mol}$ is the molecular fraction of the hydrogen gas carried ove
 
 ### Molecular gas carried between integrations
 
-In LOZ25 the molecular fraction was reset to zero every time a cell entered the model. That makes the molecular gas depend on the time step. In the model, $\mathrm{H}_2$ forms on the time scale $\tau_\mathrm{cond} \simeq 5 \, \mathrm{Myr} \, (\rho_\mathrm{cell} / 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}})^{-1}$ for $f_d \approx 0.005$ (see the section Condensation). Integration times are $\ll 10 \, \mathrm{Myr}$, so with a reset a cell can only reach very low values of $f_m$. On the other hand, molecular clouds survive for $\sim 30 \, \mathrm{Myr}$ ([Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69)), much longer than a time step, and time-dependent $\mathrm{H}_2$ models evolve the molecular abundance of every resolution element continuously ([Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55), [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x)). As our model only integrates star-forming cells, carrying the molecular gas from one integration to the next is the closest equivalent.
+In [LOZ25](https://doi.org/10.1051/0004-6361/202554860) the molecular fraction was reset to zero every time a cell entered the model. That makes the molecular gas depend on the time step. In the model, $\mathrm{H}_2$ forms on the time scale $\tau_\mathrm{cond} \simeq 5 \, \mathrm{Myr} \, (\rho_\mathrm{cell} / 1 \, m_\mathrm{p} \, \mathrm{cm^{-3}})^{-1}$ for $f_d \approx 0.005$ (see the section Condensation). Integration times are $\ll 10 \, \mathrm{Myr}$, so with a reset a cell can only reach very low values of $f_m$. On the other hand, molecular clouds survive for $\sim 30 \, \mathrm{Myr}$ ([Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69)), much longer than a time step, and time-dependent $\mathrm{H}_2$ models evolve the molecular abundance of every resolution element continuously ([Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55), [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x)). As our model only integrates star-forming cells, carrying the molecular gas from one integration to the next is the closest equivalent.
 
 The molecular gas follows the same rule as the dust (see the section Cells that enter the model more than once): what the model stores at the end of an integration persists, and between integrations it only evolves through the sinks of the model that do not need local star formation. Outside the model the cell is not star-forming, so there is no condensation and all the terms proportional to $\psi$ vanish. The only remaining sink of $\mathrm{H}_2$ is the photodissociation by the LWB. If the previous integration of the cell started at scale factor $a'$ and lasted $\Delta t'$, the time the cell spent outside the model is
 
@@ -3138,7 +3141,7 @@ const JACOBIAN_FUNCTION = construct_jacobian(system!);
 #
 # Arguments
 #
-#     J:          Matrix to save the results, it must have size N_EQU × N_EQU
+#     J:          Matrix to save the results, it must have size N_EQU × N_EQU.
 #     ic:         Initial condition, [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
 #     parameters: Parameters for the ODEs,
 #                 [ρ, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
@@ -3149,10 +3152,10 @@ const JACOBIAN_FUNCTION = construct_jacobian(system!);
 #     The Jacobian matrix
 #####################################################################################
 function jacobian!(
-	J::Matrix{Float64},
-	ic::Vector{Float64},
-	parameters::Vector{Float64},
-	t::Float64=0.0,
+	J::AbstractMatrix{Float64},
+	ic::AbstractVector{Float64},
+	parameters::AbstractVector{Float64},
+	t::Real=0.0,
 )
 
 	for i in 1:N_EQU
@@ -3164,14 +3167,22 @@ function jacobian!(
 end;
 
 # ╔═╡ 4e1140be-3e61-47bd-9f9f-6b5dfbff6ae2
-#####################################################################################
-# System to be solved by DifferentialEquations.jl
-#####################################################################################
-ode_function = ODEFunction{true}(
-	system!;
-	jac=jacobian!,
-	tgrad=(dt, ic, p, t) -> nothing,
-);
+begin
+	#################################################################################
+	# Default tolerances of the ODE integration [dimensionless]
+	#################################################################################
+	const ODE_RELTOL = 1.0e-10
+	const ODE_ABSTOL = 1.0e-12
+
+	#################################################################################
+	# System to be solved by DifferentialEquations.jl
+	#################################################################################
+	ode_function = ODEFunction{true}(
+		system!;
+		jac=jacobian!,
+		tgrad=(dt, ic, p, t) -> fill!(dt, 0.0),
+	)
+end;
 
 # ╔═╡ 2a39d6f8-da49-4976-9aa7-889391e55a5d
 begin
@@ -3229,61 +3240,90 @@ begin
 end;
 
 # ╔═╡ 4173e91c-c01a-4fa2-ae77-0408bf7d9a1b
-#####################################################################################
-# Solve the system of ODEs
-#
-# Arguments
-#
-#     ic:          Initial conditions, [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
-#     base_params: Parameters for the ODEs, [ρ_cell, Z, a, h, Z_Si, Z_C]
-#     tspan:       Integration span, (ti, tf) [Myr]
-#     times:       Times at which the solution will be returned [Myr]
-#     args:        Positional arguments for the solver of DifferentialEquations.jl
-#     kwargs:      Keyword arguments for the solver of DifferentialEquations.jl
-#
-# Returns
-#
-#     A vector of vectors [fi(t), fa(t), fm(t), fs(t), fZ(t), fd(t)]
-#     for each t in `times`. It throws an error if the solver did not succeed
-#####################################################################################
-function integrate_model(
-    ic::Vector{Float64},
-	base_params::Vector{Float64},
-	tspan::NTuple{2,Float64};
-    times::Vector{Float64}=[tspan[2],],
-	args::Tuple=(QNDF(),),
-    kwargs::NamedTuple=(
-		dense=false,
-		reltol=1.0e-10,
-		abstol=1.0e-12,
-		verbose=SciMLLogging.None(),
-	),
-)::Vector{Vector{Float64}}
+begin
+	#################################################################################
+	# Parameters for the ODEs
+	#
+	# Arguments
+	#
+	#     base_params: [ρ_cell, Z, a, h, Z_Si, Z_C]
+	#
+	#         ρ_cell: Total cell density  [mp * cm^(-3)]
+	#         Z:      Metallicity         [dimensionless]
+	#         a:      Scale factor        [dimensionless]
+	#         h:      Cell size           [cm]
+	#         Z_Si:   Mass fraction of Si [dimensionless]
+	#         Z_C:    Mass fraction of C  [dimensionless]
+	#
+	#     it: Integration time, used for η_diss and η_ion [Myr]
+	#
+	# Returns
+	#
+	#     [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+	#################################################################################
+	function ode_parameters(base_params::Vector{Float64}, it::Float64)::Vector{Float64}
 
-	ρ_cell, Z, a, h, Z_Si, Z_C = base_params
+		ρ_cell, Z, a, h, Z_Si, Z_C = base_params
 
-	ΓUVB          = compute_UVB(a)
-	ΓLWB          = compute_LWB(a)
-	η_diss, η_ion = compute_η(tspan[2], Z)
-	R, Zsn        = compute_recycled_fractions(Z)
-	fd_max, c_dg  = accretion_parameters(Z_Si, Z_C, Z)
+		ΓUVB          = compute_UVB(a)
+		ΓLWB          = compute_LWB(a)
+		η_diss, η_ion = compute_η(it, Z)
+		R, Zsn        = compute_recycled_fractions(Z)
+		fd_max, c_dg  = accretion_parameters(Z_Si, Z_C, Z)
 
-	parameters = [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+		return [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
 
-    sol = solve(ODEProblem(
-		ode_function,
-		ic,
-		tspan,
-		parameters,
-	), args...; saveat=times, kwargs...)
-
-	# Check the return code of the solver
-	if !occursin("Success", string(sol.retcode))
-		error("integrate_model: the solver failed with return code $(sol.retcode)")
 	end
 
-    return sol(times).u
+	#################################################################################
+	# Solve the system of ODEs
+	#
+	# Arguments
+	#
+	#     ic:          Initial conditions, [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
+	#     base_params: Parameters for the ODEs, [ρ_cell, Z, a, h, Z_Si, Z_C]
+	#     tspan:       Integration span, (ti, tf) [Myr]
+	#     times:       Times at which the solution will be returned [Myr]
+	#     args:        Positional arguments for the solver 
+	#                  of DifferentialEquations.jl
+	#     kwargs:      Keyword arguments for the solver of DifferentialEquations.jl
+	#
+	# Returns
+	#
+	#     A vector of vectors [fi(t), fa(t), fm(t), fs(t), fZ(t), fd(t)]
+	#     for each t in `times`. It throws an error if the solver did not succeed
+	#################################################################################
+	function integrate_model(
+	    ic::Vector{Float64},
+		base_params::Vector{Float64},
+		tspan::NTuple{2,Float64};
+	    times::Vector{Float64}=[tspan[2],],
+		args::Tuple=(QNDF(),),
+	    kwargs::NamedTuple=(
+			dense=false,
+				reltol=ODE_RELTOL,
+				abstol=ODE_ABSTOL,
+			verbose=SciMLLogging.None(),
+		),
+	)::Vector{Vector{Float64}}
 
+		parameters = ode_parameters(base_params, tspan[2])
+	
+	    sol = solve(ODEProblem(
+			ode_function,
+			ic,
+			tspan,
+			parameters,
+		), args...; saveat=times, kwargs...)
+	
+		# Check the return code of the solver
+		if !occursin("Success", string(sol.retcode))
+			error("integrate_model: the solver failed with return code $(sol.retcode)")
+		end
+	
+	    return sol(times).u
+
+	end
 end;
 
 # ╔═╡ 995dade5-a387-4d41-a82c-56373b797438
@@ -3443,15 +3483,15 @@ begin
 
 	# Metallicity and abundances of Si and C
 	const EXAMPLE_Z    = Zsun
-	const EXAMPLE_X_Si = Z_Si_A09 * Zsun / Z_A09
-	const EXAMPLE_X_C  = Z_C_A09 * Zsun / Z_A09
+	const EXAMPLE_Z_Si = Z_Si_A09 * Zsun / Z_A09
+	const EXAMPLE_Z_C  = Z_C_A09 * Zsun / Z_A09
 
 	# Ionized and neutral fractions of the gas
 	const EXAMPLE_FI_GAS = 0.1
 	const EXAMPLE_FN_GAS = 1.0 - EXAMPLE_FI_GAS
 
 	# Initial dust fraction (first entry)
-	const EXAMPLE_FD = initial_dust_fraction(EXAMPLE_X_Si, EXAMPLE_X_C, EXAMPLE_Z)
+	const EXAMPLE_FD = initial_dust_fraction(EXAMPLE_Z_Si, EXAMPLE_Z_C, EXAMPLE_Z)
 
 	# [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
 	const EXAMPLE_IC = [
@@ -3469,8 +3509,8 @@ begin
 		EXAMPLE_Z,    # [dimensionless]
 		1.0,          # [dimensionless]
 		3.0e20,       # [cm]
-		EXAMPLE_X_Si, # [dimensionless]
-		EXAMPLE_X_C,  # [dimensionless]
+		EXAMPLE_Z_Si, # [dimensionless]
+		EXAMPLE_Z_C,  # [dimensionless]
 	]
 end;
 
@@ -3482,7 +3522,7 @@ end;
 # the solar abundance pattern (Asplund et al. 2009, scaled to Zsun).
 #####################################################################################
 let
-	# LOZ25 (Wolfire et al. 2008 normalisation and Z_eff of Glover & Jappsen 2007)
+	# LOZ25 (Wolfire et al. 2008 normalization and Z_eff of Glover & Jappsen 2007)
 	# Eq. 21: 2 R⊙ Cρ (Z + Z_eff) (f_a + f_m + f_i) / (m_p Z⊙)
 	# f_a + f_m + f_i = 1.0
 	R_sun = 3.5e-17u"cm^3 * s^-1"
@@ -3611,21 +3651,7 @@ function stiffness_ratio(
 )::Float64
 
 	# Parameters for the ODEs
-	# ρ_cell: Density [cm^(-3)]
-	# Z:      Metallicity [dimensionless]
-	# a:      Scale factor [dimensionless]
-	# h:      Cell size [cm]
-	# Z_Si:   Mass fraction of Si [dimensionless]
-	# Z_C:    Mass fraction of C [dimensionless]
-	ρ_cell, Z, a, h, Z_Si, Z_C = base_params
-
-	ΓUVB          = compute_UVB(a)
-	ΓLWB          = compute_LWB(a)
-	η_diss, η_ion = compute_η(it, Z)
-	R, Zsn        = compute_recycled_fractions(Z)
-	fd_max, c_dg  = accretion_parameters(Z_Si, Z_C, Z)
-
-	parameters = [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+	parameters = ode_parameters(base_params, it)
 
 	# Allocate memory for the Jacobian
 	J = Matrix{Float64}(undef, N_EQU, N_EQU)
@@ -3718,21 +3744,7 @@ function lyapunov_spectrum(
 )::Vector{Float64}
 
 	# Parameters for the ODEs
-	# ρ_cell: Density [cm^(-3)]
-	# Z:      Metallicity [dimensionless]
-	# a:      Scale factor [dimensionless]
-	# h:      Cell size [cm]
-	# Z_Si:   Mass fraction of Si [dimensionless]
-	# Z_C:    Mass fraction of C [dimensionless]
-	ρ_cell, Z, a, h, Z_Si, Z_C = base_params
-
-	ΓUVB          = compute_UVB(a)
-	ΓLWB          = compute_LWB(a)
-	η_diss, η_ion = compute_η(it, Z)
-	R, Zsn        = compute_recycled_fractions(Z)
-	fd_max, c_dg  = accretion_parameters(Z_Si, Z_C, Z)
-
-	parameters = [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+	parameters = ode_parameters(base_params, it)
 
 	ds = CoupledODEs(
 		system!,
@@ -3787,21 +3799,7 @@ function asymptotic_eigenvalues(
 )
 
 	# Parameters for the ODEs
-	# ρ_cell: Density [cm^(-3)]
-	# Z:      Metallicity [dimensionless]
-	# a:      Scale factor [dimensionless]
-	# h:      Cell size [cm]
-	# Z_Si:   Mass fraction of Si [dimensionless]
-	# Z_C:    Mass fraction of C [dimensionless]
-	ρ_cell, Z, a, h, Z_Si, Z_C = base_params
-
-	ΓUVB          = compute_UVB(a)
-	ΓLWB          = compute_LWB(a)
-	η_diss, η_ion = compute_η(it, Z)
-	R, Zsn        = compute_recycled_fractions(Z)
-	fd_max, c_dg  = accretion_parameters(Z_Si, Z_C, Z)
-
-	parameters = [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+	parameters = ode_parameters(base_params, it)
 
 	# Integrate up to t_end with the stiff solver, keeping the parameters fixed
 	sol = solve(
@@ -3871,7 +3869,7 @@ Finally, the ratio between the fastest and the slowest non-zero eigenvalues is $
 md"""
 ## Snapshot analysis
 
-In a given snapshot, and for every gas cell, $\texttt{AREPO}$ gives the mass budget through its total mass $M_\mathrm{cell}$, its total metal mass fraction $Z$ (gas-phase metals plus dust, as the dust is a partition of the metals that only exists in the model), and the abundance of neutral hydrogen of its cooling model, $x_n = n_\mathrm{HI} / n_\mathrm{H}$. For every cell that has been in the model, the snapshot also holds the quantities stored in its last integration: the scale factor at the start of the integration, $a'$, its duration, $\Delta t'$, the parameters of the ODEs, and the fractions at the end, $f_i'$, $f_a'$, $f_m'$, $f_s'$, $f_Z'$, and $f_d'$. To measure the gas components of a simulation, we take the budget of each cell from $\texttt{AREPO}$, and its partition into phases and dust from the model, but only where the model holds current information. So that the measured masses satisfy
+In a given snapshot, and for every gas cell, $\texttt{AREPO}$ gives the mass budget through its total mass $M_\mathrm{cell}$, its total metal mass fraction $Z$ (gas-phase metals plus dust, as the dust is a partition of the metals that only exists in the model), and the abundance of neutral hydrogen of its cooling model, $x_n = n_\mathrm{HI} / n_\mathrm{H}$. For every cell that has been in the model, the snapshot also holds the quantities stored in its last integration: the scale factor at the start of the integration, $a'$, its duration, $\Delta t'$, the parameters of the ODEs, and the fractions at the end, $f_i'$, $f_a'$, $f_m'$, $f_s'$, $f_Z'$, and $f_d'$. To measure the gas components of a simulation, we take the budget of each cell from $\texttt{AREPO}$, and its partition into phases and dust from the model, but only where the model holds current information, so that the measured masses satisfy
 
 $\begin{equation}
 	M_\mathrm{cell} = M_\mathrm{HII} + M_\mathrm{HI} + M_{\mathrm{H}_2} + M_Z + M_\mathrm{dust} \, .
@@ -3920,7 +3918,7 @@ The model provides ratios, which are applied to the budget given by $\texttt{ARE
 * Dividing by $f_g'$ removes the stars formed during the integration ($f_s'$), as their mass is still part of the gas cell in $\texttt{AREPO}$ (real star particles are formed stochastically, see the section Star formation rate passed to $\texttt{AREPO}$).
 * In case SF, the shares are the ones at the end of the integration that started at the time of the snapshot, so they are offset by at most $\Delta t'$. This is the same interval over which the SFR passed to $\texttt{AREPO}$ is defined, so the molecular mass and the SFR of a cell describe the same gas.
 * In cases PSF and NSF, the split between ionized and neutral gas is the one of the cooling model of $\texttt{AREPO}$, which is the only current information for cells outside the model.
-* The molecular gas of the model is, by definition, the molecular gas of the star-forming cells, so $p_{\mathrm{H}_2} = 0$ in case C. The rule of the section Molecular gas carried between integrations would give $s \, f_m' / f_g'$, but the decay underestimates the destruction of $\mathrm{H}_2$, especially in cells that left the model because they were heated by feedback.
+* The molecular gas of the model is, by definition, the molecular gas of the star-forming cells, so $p_{\mathrm{H}_2} = 0$ in case PSF. The rule of the section Molecular gas carried between integrations would give $s \, f_m' / f_g'$, but the decay underestimates the destruction of $\mathrm{H}_2$, especially in cells that left the model because they were heated by feedback.
 * The dust follows the rule of the model, it is carried without decay (see the section Cells that enter the model more than once), so case PSF keeps the dust share of its last integration. Cells that have never been in the model never reached the star-forming density, where the dust grows, so $\delta = 0$ in case NSF, a lower limit.
 """
   ╠═╡ =#
@@ -3931,7 +3929,7 @@ The model provides ratios, which are applied to the budget given by $\texttt{ARE
 md"""
 ## Efficiency per free-fall time
 
-As defined in [Krumholz2012](https://iopscience.iop.org/article/10.1088/0004-637X/745/1/69), the star formation efficiency per free-fall time is given by
+As defined in [Krumholz2012](https://doi.org/10.1088/0004-637X/745/1/69), the star formation efficiency per free-fall time is given by
 
 $\begin{equation}
 	\epsilon_\text{ff} = \text{SFR} \, \frac{t_\text{ff}}{M_g} \, ,
@@ -4035,15 +4033,7 @@ function equilibrium(
 	it::Float64,
 )::Vector{Float64}
 
-	ρ_cell, Z, a, h, Z_Si, Z_C = base_params
-
-	ΓUVB          = compute_UVB(a)
-	ΓLWB          = compute_LWB(a)
-	η_diss, η_ion = compute_η(it, Z)
-	R, Zsn        = compute_recycled_fractions(Z)
-	fd_max, c_dg  = accretion_parameters(Z_Si, Z_C, Z)
-
-	parameters = [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+	parameters = ode_parameters(base_params, it)
 
 	dydt = Vector{Float64}(undef, N_EQU)
 
@@ -4062,11 +4052,12 @@ end;
 #     fractions:   Mass fractions, [fi, fa, fm, fs, fZ, fd]
 #     base_params: Parameters for the ODEs, [ρ_cell, Z, a, h, Z_Si, Z_C]
 #     it:          Integration time [Myr]
-#     limit:       Equilibrium criteria.
+#     limit:       Equilibrium criterion, maximum change of each fraction over `it`
 #
 # Returns
 #
-#     If the system pass the criteria (the derivatives are close enough to 0)
+#     For each fraction, whether it passes the criterion (its derivative is close
+#     enough to 0)
 #####################################################################################
 function test_equilibrium(
     fractions::Vector{Float64},
@@ -4124,7 +4115,7 @@ Interpolations = "~0.16.3"
 OrdinaryDiffEqBDF = "~2.4.15"
 PlutoUI = "~0.7.84"
 QuadGK = "~2.11.3"
-Symbolics = "~7.52.0"
+Symbolics = "~7.52.1"
 TikzPictures = "~3.5.2"
 Unitful = "~1.29.0"
 UnitfulAstro = "~1.2.2"
@@ -4134,9 +4125,9 @@ UnitfulAstro = "~1.2.2"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.4"
+julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "5280a951b2818b0b7fedd2d72dc4095c3744614a"
+project_hash = "f6f58352283f82b7937fa33d23e934f7e70b46a8"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -4579,10 +4570,10 @@ version = "1.9.1"
 
 [[deps.DiffEqBase]]
 deps = ["ArrayInterface", "BracketingNonlinearSolve", "DocStringExtensions", "FastBroadcast", "FastClosures", "FastPower", "FunctionWrappers", "FunctionWrappersWrappers", "LinearAlgebra", "Logging", "Markdown", "MuladdMacro", "PrecompileTools", "Printf", "RecursiveArrayTools", "Reexport", "RespecializeParams", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "StaticArraysCore", "SymbolicIndexingInterface", "TruncatedStacktraces"]
-git-tree-sha1 = "f0887c258939a176f2e15bc3f73089f2833332ac"
+git-tree-sha1 = "822f12e7090b9a9df2c4da6346e5200f360a887e"
 registries = "General"
 uuid = "2b5f629d-d688-5b77-993f-72d75c75574e"
-version = "7.23.0"
+version = "7.23.1"
 
     [deps.DiffEqBase.extensions]
     DiffEqBaseCUDAExt = "CUDA"
@@ -4623,10 +4614,10 @@ version = "7.23.0"
 
 [[deps.DiffEqNoiseProcess]]
 deps = ["CommonSolve", "DiffEqBase", "Distributions", "GPUArraysCore", "LinearAlgebra", "Markdown", "PoissonRandom", "PrecompileTools", "QuadGK", "Random", "RecipesBase", "RecursiveArrayTools", "ResettableStacks", "SciMLBase", "StaticArraysCore", "Statistics"]
-git-tree-sha1 = "891caab6046d57486f779b529bfbfebcdeada50a"
+git-tree-sha1 = "eb83cea5da3e365bb7847d2961e5370b21d58795"
 registries = "General"
 uuid = "77a26b50-5914-5dd7-bc55-306e6241c503"
-version = "5.36.5"
+version = "5.36.6"
 
     [deps.DiffEqNoiseProcess.extensions]
     DiffEqNoiseProcessOptimExt = "Optim"
@@ -4862,10 +4853,10 @@ version = "3.3.12+0"
 
 [[deps.FastBroadcast]]
 deps = ["ArrayInterface", "LinearAlgebra", "PrecompileTools"]
-git-tree-sha1 = "093bf5e9ea63b36032240033ec2f149088fc0926"
+git-tree-sha1 = "3718c5f08f0e328bb23a5d69fc9d7a07e1fbf7d3"
 registries = "General"
 uuid = "7034ab61-46d4-4ed7-9d0f-46aef9175898"
-version = "1.5.1"
+version = "1.5.2"
 
     [deps.FastBroadcast.extensions]
     FastBroadcastPolyesterExt = "Polyester"
@@ -4976,10 +4967,10 @@ version = "2.18.4+0"
 
 [[deps.ForwardDiff]]
 deps = ["CommonSubexpressions", "DiffResults", "DiffRules", "LinearAlgebra", "LogExpFunctions", "NaNMath", "Preferences", "Printf", "Random", "SpecialFunctions"]
-git-tree-sha1 = "a6fec1fb7a2cebfa203852419f4f7bdd3f9a8b38"
+git-tree-sha1 = "ba05449e1d19e1ddcfcaa9aa9e2831a47e730d10"
 registries = "General"
 uuid = "f6369f11-7733-5829-9624-2563aa707210"
-version = "1.5.0"
+version = "1.5.1"
 weakdeps = ["StaticArrays"]
 
     [deps.ForwardDiff.extensions]
@@ -5308,10 +5299,10 @@ version = "10.2.0"
 
 [[deps.Krylov]]
 deps = ["LinearAlgebra", "Printf", "SparseArrays"]
-git-tree-sha1 = "b13076e4fff6ea0d0a5ddd9b939a11ca2027755a"
+git-tree-sha1 = "0f6af98bcfaeb677a65a5f07d16a9de66a62f923"
 registries = "General"
 uuid = "ba0b0d4f-ebba-5204-a429-3ac8c609bfb7"
-version = "0.10.12"
+version = "0.10.13"
 
 [[deps.LERC_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
@@ -5376,7 +5367,7 @@ version = "1.0.0"
 [[deps.LibCURL_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "LibSSH2_jll", "Libdl", "OpenSSL_jll", "Zlib_jll", "Zstd_jll", "nghttp2_jll"]
 uuid = "deac9b47-8bc7-5906-a0fe-35ac56dc84c0"
-version = "8.22.0+0"
+version = "8.23.0+0"
 
 [[deps.LibGit2]]
 deps = ["LibGit2_jll", "NetworkOptions", "Printf", "SHA"]
@@ -5677,7 +5668,7 @@ version = "0.3.13"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.11.5"
+version = "2026.12.3"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
@@ -5816,10 +5807,10 @@ version = "2.10.0"
 
 [[deps.NonlinearSolveQuasiNewton]]
 deps = ["ArrayInterface", "CommonSolve", "ConcreteStructs", "LinearAlgebra", "LinearSolve", "MaybeInplace", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "StaticArraysCore"]
-git-tree-sha1 = "f0156ade635d8465ff2442f21a637491b3e2d400"
+git-tree-sha1 = "a9a2348e5e871d5423145b6d45f98de18c509b54"
 registries = "General"
 uuid = "9a2c21bd-3a47-402d-9113-8faf9a0ee114"
-version = "1.16.0"
+version = "1.16.1"
 weakdeps = ["ForwardDiff"]
 
     [deps.NonlinearSolveQuasiNewton.extensions]
@@ -5873,7 +5864,7 @@ version = "0.8.7+0"
 [[deps.OpenSSL_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "458c3c95-2e84-50aa-8efc-19380b2a3a95"
-version = "3.5.8+0"
+version = "3.5.10+0"
 
 [[deps.OpenSpecFun_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl"]
@@ -5972,10 +5963,10 @@ version = "2.4.2"
 
 [[deps.OrdinaryDiffEqSDIRK]]
 deps = ["ADTypes", "CommonSolve", "ConstructionBase", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "11611afd168ac6c064daff12e6abed1e10cca73a"
+git-tree-sha1 = "7a560e5f63b27f360540bf43ed68fd78c726d734"
 registries = "General"
 uuid = "2d112036-d095-4a1e-ab9a-08536f3ecdbf"
-version = "2.9.9"
+version = "2.9.10"
 
 [[deps.OrdinaryDiffEqTsit5]]
 deps = ["CommonSolve", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
@@ -5994,7 +5985,7 @@ version = "2.4.2"
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "efcefdf7-47ab-520b-bdef-62a2eaa19f15"
-version = "10.47.0+0"
+version = "10.49.1+0"
 
 [[deps.PDMats]]
 deps = ["LinearAlgebra", "SparseArrays", "SuiteSparse"]
@@ -6749,10 +6740,10 @@ version = "4.56.4"
 
 [[deps.Symbolics]]
 deps = ["ADTypes", "AbstractPlutoDingetjes", "ArrayInterface", "Bijections", "CommonWorldInvalidations", "ConstructionBase", "DataStructures", "DiffRules", "DocStringExtensions", "DomainSets", "DynamicPolynomials", "IntervalSets", "Libdl", "LinearAlgebra", "LogExpFunctions", "MacroTools", "Markdown", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "PrecompileTools", "Preferences", "Primes", "RecipesBase", "RuntimeGeneratedFunctions", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "SymbolicLimits", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "e2a328c3f7ea41dab835a72f93560aed089fce01"
+git-tree-sha1 = "021a829b5c8eecc1401471b804909b30b50ba13b"
 registries = "General"
 uuid = "0c5d862f-8b57-4792-8d23-62f2024744c7"
-version = "7.52.0"
+version = "7.52.1"
 
     [deps.Symbolics.extensions]
     SymbolicsD3TreesExt = "D3Trees"
@@ -6993,12 +6984,12 @@ version = "1.6.0+0"
 [[deps.Zlib_jll]]
 deps = ["Libdl"]
 uuid = "83775a58-1f1d-513f-b197-d71354ab007a"
-version = "1.3.2+0"
+version = "1.4.0+0"
 
 [[deps.Zstd_jll]]
 deps = ["CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3161d3a3-bdf6-5164-811a-617609db77b4"
-version = "1.5.7+1"
+version = "1.6.0+1"
 
 [[deps.libblastrampoline_jll]]
 deps = ["Artifacts", "Libdl"]

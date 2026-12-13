@@ -26,8 +26,6 @@ static char *R_TABLE_PATH = "../code/src/el_sfr/tables/R.txt";
 static char *ZSN_TABLE_PATH = "../code/src/el_sfr/tables/Zsn.txt";
 static char *UVB_TABLE_PATH = "../code/src/el_sfr/tables/UVB.txt";
 
-/* ODE constants */
-
 /* Model choices */
 /* IMF: Chabrier2003, 0.15 M⊙ - 100.0 M⊙ (SNII progenitors above 8.0 M⊙) */
 /* Yield model: Portinari1998 */
@@ -42,6 +40,11 @@ static char *UVB_TABLE_PATH = "../code/src/el_sfr/tables/UVB.txt";
 /* Dust destruction: ϵ = 0.1, E_SNII = 1.09e51 erg */
 /* Shielding length: T = 40.0 K */
 
+/* ODE integration */
+#define ODE_RELTOL 1.000e-10 /* Relative tolerance of the ODE integration [dimensionless] */
+#define ODE_ABSTOL 1.000e-12 /* Absolute tolerance of the ODE integration [dimensionless] */
+
+/* ODE constants */
 #define N_EQU 6                          /* Number of equations */
 #define ODE_CREC 8.204976000000000e+00   /* Recombination constant [Myr^(-1) * cm^3 * mp^(-1)] */
 #define ODE_CCOND 4.175944115430344e+01  /* Condensation constant [Myr^(-1) * cm^3 * mp^(-1)] */

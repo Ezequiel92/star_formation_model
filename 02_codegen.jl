@@ -228,25 +228,20 @@ end;
 #####################################################################################
 # Write the interpolation tables for η_diss(age, Z) and η_ion(age, Z)
 #
-# Each file is named:
+# The tables are written to:
 #
-#     η_diss(age, Z) -> eta_d.txt
-#     η_ion(age, Z)  -> eta_i.txt
+#     η_diss(age, Z) -> ETA_D_TABLE (eta_d.txt)
+#     η_ion(age, Z)  -> ETA_I_TABLE (eta_i.txt)
 #
 # The first row has the stellar metallicities, the first column has the stellar ages,
 # and η is in the rest of the table
 #
 # Arguments
 #
-#     path:     Where to store the resulting text files
 #     log_ages: List of stellar ages, as log₁₀(age [yr])
 #     Zs:       List of stellar metallicities
 #####################################################################################
-function write_η_tables(
-	path::String,
-	log_ages::Vector{Float64},
-	Zs::Vector{Float64},
-)::Nothing
+function write_η_tables(log_ages::Vector{Float64}, Zs::Vector{Float64})::Nothing
 
 	# Allocate memory for η_diss and η_ion matrices
 	η_diss = Matrix{Float64}(undef, length(log_ages) + 1, length(Zs) + 1)
@@ -296,7 +291,7 @@ end;
 # ╔═╡ 93d71685-815f-4faf-bff8-3bb35945d2bf
 # ╠═╡ skip_as_script = true
 #=╠═╡
-write_η_tables(INTERP_FILES, η_ages, η_Zs)
+write_η_tables(η_ages, η_Zs)
   ╠═╡ =#
 
 # ╔═╡ 5db32b26-0485-4929-89ec-34c09450555e
@@ -331,10 +326,10 @@ end;
 #####################################################################################
 # Write the interpolation tables for R(Z) and Zsn(Z)
 #
-# Each file is named:
+# The tables are written to:
 #
-#     R(Z)   -> R.txt
-#     Zsn(Z) -> Zsn.txt
+#     R(Z)   -> R_TABLE (R.txt)
+#     Zsn(Z) -> ZSN_TABLE (Zsn.txt)
 #
 # The columns are:
 #
@@ -343,10 +338,9 @@ end;
 #
 # Arguments
 #
-#     path: Where to store the resulting text files
 #     Zs:   List of stellar metallicities
 #####################################################################################
-function write_recycling_tables(path::String, Zs::Vector{Float64})::Nothing
+function write_recycling_tables(Zs::Vector{Float64})::Nothing
 
 	# Allocate memory for R and Zsn
 	R   = similar(Zs)
@@ -380,7 +374,7 @@ end;
 # ╔═╡ 76d42a07-ae3f-42f9-8a97-9b2892e55088
 # ╠═╡ skip_as_script = true
 #=╠═╡
-write_recycling_tables(INTERP_FILES, recycling_Zs)
+write_recycling_tables(recycling_Zs)
   ╠═╡ =#
 
 # ╔═╡ 95fc4af6-247b-43fd-b271-5f3a588f3dff
@@ -389,13 +383,19 @@ write_recycling_tables(INTERP_FILES, recycling_Zs)
 md"### SDSS magnitudes"
   ╠═╡ =#
 
+# ╔═╡ 8a0f5e9d-747d-4491-8d45-b6d1782ca0f6
+begin
+	# Path to the table of SDSS magnitudes
+	const SDSS_TABLE = joinpath(INTERP_FILES, "magnitudes.txt")
+end;
+
 # ╔═╡ 5fa18c9e-0ae1-402c-aa28-7396a4973105
 # ╠═╡ skip_as_script = true
 #=╠═╡
 #####################################################################################
-# Write the interpolation tables for the magnitudes of the g, r, and i SDSS filters
+# Write the interpolation table for the magnitudes of the g, r, and i SDSS filters
 #
-# The columns are:
+# The table is written to SDSS_TABLE (magnitudes.txt), with the columns:
 #
 #     Z | log_age | g | r | i
 #
@@ -407,11 +407,10 @@ md"### SDSS magnitudes"
 #
 # Arguments
 #
-#     path: Where to store the resulting text file
 #     file: Path to the source file with the magnitudes (HR-pyPopStar 2025)
 #     imf:  Target IMF
 #####################################################################################
-function write_magnitude_table(path::String, file::String, imf::String)::Nothing
+function write_magnitude_table(file::String, imf::String)::Nothing
 
 	# Load the data
 	data = CSV.read(
@@ -428,7 +427,7 @@ function write_magnitude_table(path::String, file::String, imf::String)::Nothing
 	magnitudes = data[data.IMF .== uppercase(imf), [:Z, :log_age, :g, :r, :i]]
 
 	CSV.write(
-		joinpath(path, "magnitudes.txt"),
+		SDSS_TABLE,
 		magnitudes;
 		delim=' ',
 		writeheader=false,
@@ -442,7 +441,7 @@ end;
 # ╔═╡ 22361146-afa5-40a5-ad79-9b7b91cba8db
 # ╠═╡ skip_as_script = true
 #=╠═╡
-write_magnitude_table(INTERP_FILES, MODEL.MAGNITUDE_TABLE, MODEL.IMF_KEY)
+write_magnitude_table(MODEL.MAGNITUDE_TABLE, MODEL.IMF_KEY)
   ╠═╡ =#
 
 # ╔═╡ 73503ce5-c8b4-4f1d-a95c-cc7a307fdb8f
@@ -496,8 +495,6 @@ static char *R_TABLE_PATH = "../code/src/el_sfr/tables/R.txt";
 static char *ZSN_TABLE_PATH = "../code/src/el_sfr/tables/Zsn.txt";
 static char *UVB_TABLE_PATH = "../code/src/el_sfr/tables/UVB.txt";
 
-/* ODE constants */
-
 /* Model choices */
 /* IMF: $(MODEL.IMF), $(MODEL.IMF_M_LOW) - $(MODEL.IMF_M_HIGH) (SNII progenitors above $(MODEL.M_IR)) */
 /* Yield model: $(MODEL.YIELD_MODEL) */
@@ -512,6 +509,11 @@ static char *UVB_TABLE_PATH = "../code/src/el_sfr/tables/UVB.txt";
 /* Dust destruction: ϵ = $(MODEL.ϵ_SNII), E_SNII = $(MODEL.E_SNII) */
 /* Shielding length: T = $(MODEL.T_ceil) */
 
+/* ODE integration */
+#define ODE_RELTOL $(@sprintf("%.3e", MODEL.ODE_RELTOL)) /* Relative tolerance of the ODE integration [dimensionless] */
+#define ODE_ABSTOL $(@sprintf("%.3e", MODEL.ODE_ABSTOL)) /* Absolute tolerance of the ODE integration [dimensionless] */
+
+/* ODE constants */
 #define N_EQU $(MODEL.N_EQU)                          /* Number of equations */
 #define ODE_CREC $(@sprintf("%.15e", MODEL.c_rec))   /* Recombination constant [Myr^(-1) * cm^3 * mp^(-1)] */
 #define ODE_CCOND $(@sprintf("%.15e", MODEL.c_cond))  /* Condensation constant [Myr^(-1) * cm^3 * mp^(-1)] */
@@ -689,8 +691,8 @@ function integrate_with_c(
     #     Z:      Metallicity                 [dimensionless]
 	#     a:      Scale factor                [dimensionless]
 	#     h:      Cell size                   [cm]
-	#     X_Si:   Mass fraction of Si         [dimensionless]
-	#     X_C:    Mass fraction of C          [dimensionless]
+	#     Z_Si:   Mass fraction of Si         [dimensionless]
+	#     Z_C:    Mass fraction of C          [dimensionless]
 	#
 	# Integration time (`it`):
 	#
@@ -706,7 +708,7 @@ function integrate_with_c(
 		fractions = copy(ic)
 
 		# ODE parameters
-		ρ_cell, Z, a, h, X_Si, X_C = base_params
+		ρ_cell, Z, a, h, Z_Si, Z_C = base_params
 
 		# Redshift
 		z = (1.0 / a) - 1.0
@@ -764,7 +766,7 @@ function integrate_with_c(
 		)::Cdouble
 
 		# Maximum dust fraction and accretion coefficient
-		fd_max, c_dg = MODEL.accretion_parameters(X_Si, X_C, Z)
+		fd_max, c_dg = MODEL.accretion_parameters(Z_Si, Z_C, Z)
 
 		parameters = [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
 
@@ -817,7 +819,7 @@ OrdinaryDiffEqBDF = "~2.4.15"
 PlutoLinks = "~0.1.8"
 PlutoUI = "~0.7.84"
 QuadGK = "~2.11.3"
-Symbolics = "~7.52.0"
+Symbolics = "~7.52.1"
 TikzPictures = "~3.5.2"
 Unitful = "~1.29.0"
 UnitfulAstro = "~1.2.2"
@@ -827,9 +829,9 @@ UnitfulAstro = "~1.2.2"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.4"
+julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "363878573c4d7c6f16d4c728507f65fa885baef3"
+project_hash = "0ff454c5f13ba05de7c79cd011d60b45e16c2432"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -1289,10 +1291,10 @@ version = "1.9.1"
 
 [[deps.DiffEqBase]]
 deps = ["ArrayInterface", "BracketingNonlinearSolve", "DocStringExtensions", "FastBroadcast", "FastClosures", "FastPower", "FunctionWrappers", "FunctionWrappersWrappers", "LinearAlgebra", "Logging", "Markdown", "MuladdMacro", "PrecompileTools", "Printf", "RecursiveArrayTools", "Reexport", "RespecializeParams", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "StaticArraysCore", "SymbolicIndexingInterface", "TruncatedStacktraces"]
-git-tree-sha1 = "f0887c258939a176f2e15bc3f73089f2833332ac"
+git-tree-sha1 = "822f12e7090b9a9df2c4da6346e5200f360a887e"
 registries = "General"
 uuid = "2b5f629d-d688-5b77-993f-72d75c75574e"
-version = "7.23.0"
+version = "7.23.1"
 
     [deps.DiffEqBase.extensions]
     DiffEqBaseCUDAExt = "CUDA"
@@ -1333,10 +1335,10 @@ version = "7.23.0"
 
 [[deps.DiffEqNoiseProcess]]
 deps = ["CommonSolve", "DiffEqBase", "Distributions", "GPUArraysCore", "LinearAlgebra", "Markdown", "PoissonRandom", "PrecompileTools", "QuadGK", "Random", "RecipesBase", "RecursiveArrayTools", "ResettableStacks", "SciMLBase", "StaticArraysCore", "Statistics"]
-git-tree-sha1 = "891caab6046d57486f779b529bfbfebcdeada50a"
+git-tree-sha1 = "eb83cea5da3e365bb7847d2961e5370b21d58795"
 registries = "General"
 uuid = "77a26b50-5914-5dd7-bc55-306e6241c503"
-version = "5.36.5"
+version = "5.36.6"
 
     [deps.DiffEqNoiseProcess.extensions]
     DiffEqNoiseProcessOptimExt = "Optim"
@@ -1572,10 +1574,10 @@ version = "3.3.12+0"
 
 [[deps.FastBroadcast]]
 deps = ["ArrayInterface", "LinearAlgebra", "PrecompileTools"]
-git-tree-sha1 = "093bf5e9ea63b36032240033ec2f149088fc0926"
+git-tree-sha1 = "3718c5f08f0e328bb23a5d69fc9d7a07e1fbf7d3"
 registries = "General"
 uuid = "7034ab61-46d4-4ed7-9d0f-46aef9175898"
-version = "1.5.1"
+version = "1.5.2"
 
     [deps.FastBroadcast.extensions]
     FastBroadcastPolyesterExt = "Polyester"
@@ -1686,10 +1688,10 @@ version = "2.18.4+0"
 
 [[deps.ForwardDiff]]
 deps = ["CommonSubexpressions", "DiffResults", "DiffRules", "LinearAlgebra", "LogExpFunctions", "NaNMath", "Preferences", "Printf", "Random", "SpecialFunctions"]
-git-tree-sha1 = "a6fec1fb7a2cebfa203852419f4f7bdd3f9a8b38"
+git-tree-sha1 = "ba05449e1d19e1ddcfcaa9aa9e2831a47e730d10"
 registries = "General"
 uuid = "f6369f11-7733-5829-9624-2563aa707210"
-version = "1.5.0"
+version = "1.5.1"
 weakdeps = ["StaticArrays"]
 
     [deps.ForwardDiff.extensions]
@@ -2025,10 +2027,10 @@ version = "10.2.0"
 
 [[deps.Krylov]]
 deps = ["LinearAlgebra", "Printf", "SparseArrays"]
-git-tree-sha1 = "b13076e4fff6ea0d0a5ddd9b939a11ca2027755a"
+git-tree-sha1 = "0f6af98bcfaeb677a65a5f07d16a9de66a62f923"
 registries = "General"
 uuid = "ba0b0d4f-ebba-5204-a429-3ac8c609bfb7"
-version = "0.10.12"
+version = "0.10.13"
 
 [[deps.LERC_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
@@ -2093,7 +2095,7 @@ version = "1.0.0"
 [[deps.LibCURL_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "LibSSH2_jll", "Libdl", "OpenSSL_jll", "Zlib_jll", "Zstd_jll", "nghttp2_jll"]
 uuid = "deac9b47-8bc7-5906-a0fe-35ac56dc84c0"
-version = "8.22.0+0"
+version = "8.23.0+0"
 
 [[deps.LibGit2]]
 deps = ["LibGit2_jll", "NetworkOptions", "Printf", "SHA"]
@@ -2401,7 +2403,7 @@ version = "0.3.13"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.11.5"
+version = "2026.12.3"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
@@ -2540,10 +2542,10 @@ version = "2.10.0"
 
 [[deps.NonlinearSolveQuasiNewton]]
 deps = ["ArrayInterface", "CommonSolve", "ConcreteStructs", "LinearAlgebra", "LinearSolve", "MaybeInplace", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "StaticArraysCore"]
-git-tree-sha1 = "f0156ade635d8465ff2442f21a637491b3e2d400"
+git-tree-sha1 = "a9a2348e5e871d5423145b6d45f98de18c509b54"
 registries = "General"
 uuid = "9a2c21bd-3a47-402d-9113-8faf9a0ee114"
-version = "1.16.0"
+version = "1.16.1"
 weakdeps = ["ForwardDiff"]
 
     [deps.NonlinearSolveQuasiNewton.extensions]
@@ -2597,7 +2599,7 @@ version = "0.8.7+0"
 [[deps.OpenSSL_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "458c3c95-2e84-50aa-8efc-19380b2a3a95"
-version = "3.5.8+0"
+version = "3.5.10+0"
 
 [[deps.OpenSpecFun_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl"]
@@ -2696,10 +2698,10 @@ version = "2.4.2"
 
 [[deps.OrdinaryDiffEqSDIRK]]
 deps = ["ADTypes", "CommonSolve", "ConstructionBase", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "11611afd168ac6c064daff12e6abed1e10cca73a"
+git-tree-sha1 = "7a560e5f63b27f360540bf43ed68fd78c726d734"
 registries = "General"
 uuid = "2d112036-d095-4a1e-ab9a-08536f3ecdbf"
-version = "2.9.9"
+version = "2.9.10"
 
 [[deps.OrdinaryDiffEqTsit5]]
 deps = ["CommonSolve", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
@@ -2718,7 +2720,7 @@ version = "2.4.2"
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "efcefdf7-47ab-520b-bdef-62a2eaa19f15"
-version = "10.47.0+0"
+version = "10.49.1+0"
 
 [[deps.PDMats]]
 deps = ["LinearAlgebra", "SparseArrays", "SuiteSparse"]
@@ -3498,10 +3500,10 @@ version = "4.56.4"
 
 [[deps.Symbolics]]
 deps = ["ADTypes", "AbstractPlutoDingetjes", "ArrayInterface", "Bijections", "CommonWorldInvalidations", "ConstructionBase", "DataStructures", "DiffRules", "DocStringExtensions", "DomainSets", "DynamicPolynomials", "IntervalSets", "Libdl", "LinearAlgebra", "LogExpFunctions", "MacroTools", "Markdown", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "PrecompileTools", "Preferences", "Primes", "RecipesBase", "RuntimeGeneratedFunctions", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "SymbolicLimits", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "e2a328c3f7ea41dab835a72f93560aed089fce01"
+git-tree-sha1 = "021a829b5c8eecc1401471b804909b30b50ba13b"
 registries = "General"
 uuid = "0c5d862f-8b57-4792-8d23-62f2024744c7"
-version = "7.52.0"
+version = "7.52.1"
 
     [deps.Symbolics.extensions]
     SymbolicsD3TreesExt = "D3Trees"
@@ -3742,12 +3744,12 @@ version = "1.6.0+0"
 [[deps.Zlib_jll]]
 deps = ["Libdl"]
 uuid = "83775a58-1f1d-513f-b197-d71354ab007a"
-version = "1.3.2+0"
+version = "1.4.0+0"
 
 [[deps.Zstd_jll]]
 deps = ["CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3161d3a3-bdf6-5164-811a-617609db77b4"
-version = "1.5.7+1"
+version = "1.6.0+1"
 
 [[deps.libblastrampoline_jll]]
 deps = ["Artifacts", "Libdl"]
@@ -3811,6 +3813,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═871a53c5-82aa-4a4e-9627-c759901e7a89
 # ╠═76d42a07-ae3f-42f9-8a97-9b2892e55088
 # ╟─95fc4af6-247b-43fd-b271-5f3a588f3dff
+# ╠═8a0f5e9d-747d-4491-8d45-b6d1782ca0f6
 # ╠═5fa18c9e-0ae1-402c-aa28-7396a4973105
 # ╠═22361146-afa5-40a5-ad79-9b7b91cba8db
 # ╟─73503ce5-c8b4-4f1d-a95c-cc7a307fdb8f

@@ -6,7 +6,7 @@ using InteractiveUtils
 
 # ╔═╡ bed6fa20-aa41-11ee-294a-371a11a36ae2
 let
-	using Measurements, Libdl, Printf, PlutoLinks, Random, Statistics, StatsBase, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqNordsieck
+	using Measurements, Libdl, Printf, PlutoLinks, Random, Statistics, StatsBase, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqNordsieck, OrdinaryDiffEqFIRK, OrdinaryDiffEqExtrapolation, Sundials, ODEInterfaceDiffEq
 
 	using DataFrames, ChaosTools, CSV, DifferentialEquations, Interpolations, LinearAlgebra, OrdinaryDiffEqBDF, PlutoUI, QuadGK, Symbolics, TikzPictures, Unitful, UnitfulAstro
 end
@@ -40,10 +40,10 @@ begin
 	#################################################################################
 	# Logarithmic ranges
 	#################################################################################
-	
+
 	# fi: Ionized fraction of the gas [dimensionless]
     # ρc: Total cell density          [mp * cm^(-3)]
-    # Z:  Metallicity / Zsun          [dimensionless] 
+    # Z:  Metallicity / Zsun          [dimensionless]
 	# h:  Cell size                   [cm]
     # it: Integration time            [Myr]
 	# ZX: Abundance of Si or C        [dimensionless]
@@ -57,24 +57,9 @@ begin
 	#################################################################################
 	# Linear ranges
 	#################################################################################
-	
+
 	# a: Scale factor [dimensionless]
 	const a_range = (0.1, 1.0)
-
-	#################################################################################
-	# Constant values for the benchmarks
-	#################################################################################
-	
-	# Scale factor [dimensionless]
-	const A_CTE = 1.0
-	
-	# Cell size [cm]
-	const H_CTE = 3.0e20
-	
-	# Si and C mass fractions for the solar abundance pattern 
-	# of Asplund (2009), at Zsun [dimensionless]
-	const Z_SI_CTE = MODEL.Z_Si_A09 * MODEL.Zsun / MODEL.Z_A09
-	const Z_C_CTE  = MODEL.Z_C_A09 * MODEL.Zsun / MODEL.Z_A09
 
     # Number of random parameters to be used in the error estimation
     const N_ERR = 200
@@ -82,8 +67,8 @@ begin
 	# Seed for the random parameters, so the tests are reproducible
 	const SEED = 1234
 
-	# Floor for the denominator of the relative differences,
-	# 100 times the absolute tolerance of the C solver (epsabs = 1e-10)
+	# Floor for the denominator of the relative differences [dimensionless],
+	# so fractions close to 0 are compared in absolute terms
 	const ABS_FLOOR = 1.0e-8
 end;
 
@@ -110,6 +95,46 @@ begin
 	fd0_list = rand_list((0.0, 1.0))
 end;
 
+# ╔═╡ 12889c08-16c8-4574-acbd-83e05fb1e4dc
+# ╠═╡ skip_as_script = true
+#=╠═╡
+#####################################################################################
+# Initial conditions and parameters of the test case `i`
+#
+# Arguments
+#
+#     i: Index of the test case, from 1 to N_ERR
+#
+# Returns
+#
+#     (ic, base_params, it), with the initial conditions computed as in the model
+#####################################################################################
+function test_case(i::Int)::Tuple{Vector{Float64},Vector{Float64},Float64}
+
+	fi = exp10(fi_list[i])
+	ρc = exp10(ρc_list[i])
+	Z  = exp10(Z_list[i]) * MODEL.Zsun
+	a  = a_list[i]
+	h  = exp10(h_list[i])
+	it = exp10(it_list[i])
+
+	# Si and C mass fractions, scattered around the solar pattern of Asplund (2009)
+	Z_Si = exp10(Z_Si_list[i]) * MODEL.Z_Si_A09 * Z / MODEL.Z_A09
+	Z_C  = exp10(Z_C_list[i]) * MODEL.Z_C_A09 * Z / MODEL.Z_A09
+
+	# Initial dust fraction, between 0 and the maximum dust fraction
+	fd0 = fd0_list[i] * MODEL.max_dust_fraction(Z_Si, Z_C, Z)
+
+	# [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
+	ic = [(1.0 - Z) * fi, (1.0 - Z) * (1.0 - fi), 0.0, 0.0, Z - fd0, fd0]
+
+	base_params = [ρc, Z, a, h, Z_Si, Z_C]
+
+	return ic, base_params, it
+
+end;
+  ╠═╡ =#
+
 # ╔═╡ 161c897d-a7a1-4528-b201-571c17761ce4
 # ╠═╡ skip_as_script = true
 #=╠═╡
@@ -118,11 +143,11 @@ md"## C functions"
 
 # ╔═╡ 409aa356-dbf0-4b35-ab11-d82366fef73f
 #####################################################################################
-# Create an integration function that uses the C routines in `el_sfr.c` 
+# Create an integration function that uses the C routines in `el_sfr.c`
 # to solve the ODEs
-# 
+#
 # Returns
-# 
+#
 #     The returned function accepts three arguments:
 #
 #         ic::Vector{Float64} (initial condition)
@@ -160,67 +185,6 @@ function c_solver_generator()::Function
 
 end;
 
-# ╔═╡ 56e869cd-c371-4141-9e4d-ed8420990ede
-#####################################################################################
-# Create an integration function that uses the C routines in `el_sfr.c` 
-# to solve for `phase`
-# 
-# Arguments
-# 
-#     phase: Target phase of the ODEs. The options are given by 
-#            the dictionary `MODEL.phase_name_to_index`
-# 
-# Returns
-# 
-#     An integration function that solves for `phase`
-# 
-#     The returned function accepts three arguments:
-#
-#         ic::Vector{Float64} (initial condition)
-#
-#             fi: Ionized gas fraction   [dimensionless]
-#             fa: Atomic gas fraction    [dimensionless]
-#             fm: Molecular gas fraction [dimensionless]
-#             fs: Stellar fraction       [dimensionless]
-#             fZ: Metal fraction         [dimensionless]
-#             fd: Dust fraction          [dimensionless]
-#
-#         base_params::Vector{Float64}
-#
-#     		  ρ_cell: Total cell density  [mp * cm^(-3)]
-#     		  Z:      Metallicity         [dimensionless]
-#     		  a:      Scale factor        [dimensionless]
-#     		  h:      Cell size           [cm]
-#     		  Z_Si:   Mass fraction of Si [dimensionless]
-#     		  Z_C:    Mass fraction of C  [dimensionless]
-#
-#         it::Float64
-#
-#             it: Integration time [Myr]
-#####################################################################################
-function integrate_with_c(; phase::String="stellar")::Function
-
-	solver_func = c_solver_generator()
-
-	# Index in the solution of the target phase
-    idx = MODEL.phase_name_to_index[phase]
-
-	function integrator(
-		ic::Vector{Float64},
-		base_params::Vector{Float64},
-		it::Float64,
-	)::Float64
-
-        solution = solver_func(ic, base_params, it)
-
-        return solution[idx]
-
-    end
-
-	return integrator
-
-end;
-
 # ╔═╡ 16184946-3492-4e74-9ed6-8fe7fadea504
 # ╠═╡ skip_as_script = true
 #=╠═╡
@@ -230,28 +194,446 @@ md"## Julia function"
 # ╔═╡ 0d6bf055-337a-4a02-a832-7d08a3853e9c
 # ╠═╡ skip_as_script = true
 #=╠═╡
-md"# Benchmarks"
+md"""
+# Benchmarks
+
+Speed and accuracy of several ODE solvers for the model, to choose the default solver of `MODEL.integrate_model`.
+"""
+  ╠═╡ =#
+
+# ╔═╡ 322d38a4-23b5-4969-8469-b06d64a938ee
+# ╠═╡ skip_as_script = true
+#=╠═╡
+begin
+	#################################################################################
+	# Settings of the benchmarks
+	#################################################################################
+
+	# Tolerances of the Julia solvers, the same as the default ones of
+	# `MODEL.integrate_model` (and of the C library)
+	const BENCH_RELTOL = MODEL.ODE_RELTOL
+	const BENCH_ABSTOL = MODEL.ODE_ABSTOL
+
+	# Tolerances of the reference solutions, 1000 times tighter than the ones
+	# of the solvers, so the error of the reference is negligible
+	const REF_RELTOL = 1.0e-13
+	const REF_ABSTOL = 1.0e-15
+
+	# Maximum scaled difference between the two reference solutions of a test case,
+	# for the reference to be considered reliable
+	const REF_MAX_SPREAD = 0.1
+
+	# Target accuracy of the final state, used to decide if a result is accurate.
+	# It is 100 times looser than the tolerances of the solvers, as the global
+	# error of an integration is usually larger than the local tolerance
+	const TARGET_RELTOL = 1.0e-8
+	const TARGET_ABSTOL = 1.0e-10
+
+	# Number of test cases (at most N_ERR)
+	const N_BENCH = N_ERR
+
+	# Number of timed runs per solver and test case (the minimum runtime is kept)
+	const N_REPEAT = 5
+end;
+  ╠═╡ =#
+
+# ╔═╡ f44be891-8f09-49a8-8ad9-5bad4e6f9580
+# ╠═╡ skip_as_script = true
+#=╠═╡
+begin
+	#################################################################################
+	# Pointer to `integrate_ode` in the C library
+	#
+	# Unlike `c_solver_generator()`, which also computes the ODE parameters with the
+	# C interpolation routines, the functions below call the integrator directly,
+	# so the C library and the Julia solvers can be compared with exactly the same
+	# ODE parameters
+	#################################################################################
+	const C_INTEGRATE_ODE = Libdl.dlsym(
+		Libdl.dlopen(CODEGEN.LIB_PATH), 
+		:integrate_ode,
+	)
+
+	#################################################################################
+	# Integrate the ODEs in place with the C library (GSL)
+	#
+	# Arguments
+	#
+	#     y:          Initial conditions, [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)].
+	#                 They are overwritten with the state at `it`
+	#     parameters: Parameters for the ODEs,
+	#                 [ρ_cell, ΓUVB, ΓLWB, η_diss, η_ion, R, Zsn, h, fd_max, c_dg]
+	#     it:         Integration time [Myr]
+	#
+	# Returns
+	#
+	#     The status of the GSL integration (GSL_SUCCESS = 0)
+	#################################################################################
+	function c_integrate!(
+		y::Vector{Float64},
+		parameters::Vector{Float64},
+		it::Float64,
+	)::Cint
+
+		return @ccall $(C_INTEGRATE_ODE)(
+			y::Ptr{Cdouble},
+			parameters::Ptr{Cdouble},
+			it::Cdouble,
+		)::Cint
+
+	end
+
+	#################################################################################
+	# Final state of an integration with the C library
+	#
+	# Returns
+	#
+	#     The state at `it`, or `nothing` if GSL failed or returned non-finite values
+	#################################################################################
+	function solve_with_c(
+		ic::Vector{Float64},
+		parameters::Vector{Float64},
+		it::Float64,
+	)::Union{Vector{Float64},Nothing}
+
+		y = copy(ic)
+		status = c_integrate!(y, parameters, it)
+
+		return (status == 0 && all(isfinite, y)) ? y : nothing
+
+	end
+
+	#################################################################################
+	# Runtime of an integration with the C library [s],
+	# as the minimum of N_REPEAT runs
+	#################################################################################
+	function time_c(
+		ic::Vector{Float64},
+		parameters::Vector{Float64},
+		it::Float64,
+	)::Float64
+
+		y = similar(ic)
+		runtime = Inf
+
+		for _ in 1:N_REPEAT
+			copyto!(y, ic)
+			runtime_i = @elapsed c_integrate!(y, parameters, it)
+			runtime   = min(runtime, runtime_i)
+		end
+
+		return runtime
+
+	end
+end;
+  ╠═╡ =#
+
+# ╔═╡ 061f74e8-6b7c-4d64-8f0e-9f4cba3cbd57
+# ╠═╡ skip_as_script = true
+#=╠═╡
+begin
+	#################################################################################
+	# ODE problem from 0 to `it`
+	#################################################################################
+	function ode_problem(
+		ic::Vector{Float64},
+		parameters::Vector{Float64},
+		it::Float64,
+	)::ODEProblem
+
+		return ODEProblem(MODEL.ode_function, ic, (0.0, it), parameters)
+
+	end
+
+	#################################################################################
+	# Final state of an integration with the solver `alg`
+	#
+	# Returns
+	#
+	#     The state at the end of the integration, or `nothing` if the solver threw
+	#     an error, returned an unsuccessful return code, did not reach the final 
+	#     time, or returned non-finite values
+	#################################################################################
+	function final_state(
+		prob::ODEProblem,
+		alg;
+		reltol::Float64,
+		abstol::Float64,
+	)::Union{Vector{Float64},Nothing}
+
+		sol = try
+			solve(prob, alg; reltol, abstol, save_everystep=false)
+		catch
+			return nothing
+		end
+
+		occursin("Success", string(sol.retcode)) || return nothing
+		isapprox(sol.t[end], prob.tspan[2]) || return nothing
+
+		u = Vector{Float64}(sol.u[end])
+
+		return all(isfinite, u) ? u : nothing
+
+	end
+
+	#################################################################################
+	# Runtime of an integration with the solver `alg` [s],
+	# as the minimum of N_REPEAT runs
+	#################################################################################
+	function time_julia(
+		prob::ODEProblem,
+		alg;
+		reltol::Float64,
+		abstol::Float64,
+	)::Float64
+
+		runtime = Inf
+
+		for _ in 1:N_REPEAT
+			runtime_i = @elapsed solve(prob, alg; reltol, abstol, save_everystep=false)
+			runtime   = min(runtime, runtime_i)
+		end
+
+		return runtime
+
+	end
+end;
   ╠═╡ =#
 
 # ╔═╡ 5a31770d-8a52-4aa7-8874-ab3a5c98623d
 # ╠═╡ skip_as_script = true
 #=╠═╡
 begin
-	# ODE solvers from DifferentialEquations.jl
-	const methods = [
-		(nothing,        "default"),
-		(Rodas4(),       "Rodas4"),
-		(Rodas42(),      "Rodas42"),
-		(Rodas4P(),      "Rodas4P"),
-		(Rodas4P2(),     "Rodas4P2"),
-		(Rodas5(),       "Rodas5"),
-		(KenCarp4(),     "KenCarp4"),
-		(Rosenbrock23(), "Rosenbrock23"),
-		(TRBDF2(),       "TRBDF2"),
-		(QNDF(),         "QNDF"),
-		(FBDF(),         "FBDF"),
-		(Kvaerno5(),     "Kvaerno5"),
-	];
+	#################################################################################
+	# Candidate ODE solvers
+	#################################################################################
+	const SOLVERS = [
+		(name="QNDF",           alg=OrdinaryDiffEqBDF.QNDF()),
+		(name="FBDF",           alg=OrdinaryDiffEqBDF.FBDF()),
+		(name="CVODE_BDF",      alg=Sundials.CVODE_BDF()),
+		(name="Rodas5P",        alg=OrdinaryDiffEqRosenbrock.Rodas5P()),
+		(name="Rodas5",         alg=OrdinaryDiffEqRosenbrock.Rodas5()),
+		(name="Rodas4P",        alg=OrdinaryDiffEqRosenbrock.Rodas4P()),
+		(name="Rodas4P2",       alg=OrdinaryDiffEqRosenbrock.Rodas4P2()),
+		(name="Kvaerno5",       alg=OrdinaryDiffEqSDIRK.Kvaerno5()),
+		(name="KenCarp4",       alg=OrdinaryDiffEqSDIRK.KenCarp4()),
+		(name="KenCarp58",      alg=OrdinaryDiffEqSDIRK.KenCarp58()),
+		(name="ESDIRK547L2SA2", alg=OrdinaryDiffEqSDIRK.ESDIRK547L2SA2()),
+		(name="RadauIIA5",      alg=OrdinaryDiffEqFIRK.RadauIIA5()),
+		(name="RadauIIA9",      alg=OrdinaryDiffEqFIRK.RadauIIA9()),
+		(name="radau",          alg=ODEInterfaceDiffEq.radau()),
+		(
+			name="ImplicitEulerExtrapolation", 
+			alg=OrdinaryDiffEqExtrapolation.ImplicitEulerExtrapolation(),
+		),
+	]
+
+	# Current default solver
+	const DEFAULT_SOLVER = "QNDF"
+
+	# Solvers that `01_model.jl` can already use, as it loads
+	const AVAILABLE_IN_MODEL = Set(["QNDF", "FBDF", "Rodas5P"])
+
+	# Name of the C library in the results
+	const C_SOLVER = "C library (GSL)"
+end;
+  ╠═╡ =#
+
+# ╔═╡ 844d3769-4bdf-4ae7-8d99-6fd54d5d1646
+# ╠═╡ skip_as_script = true
+#=╠═╡
+begin
+	#################################################################################
+	# Solvers for the reference solutions. They belong to different families, 
+	# so if two of them agree, the reference is reliable
+	#################################################################################
+	const REF_SOLVERS = [
+		(name="RadauIIA9", alg=OrdinaryDiffEqFIRK.RadauIIA9()),
+		(name="Rodas5P",   alg=OrdinaryDiffEqRosenbrock.Rodas5P()),
+		(name="RadauIIA5", alg=OrdinaryDiffEqFIRK.RadauIIA5()),
+	]
+
+	#################################################################################
+	# Error of the state `u` with respect to the reference `ref`,
+	# scaled by the target accuracy
+	#
+	# Returns
+	#
+	#     max(|u - ref| / (TARGET_ABSTOL + TARGET_RELTOL * |ref|)), 
+	#     over the fractions.
+	# 
+	#     A result is accurate if it is ≤ 1
+	#################################################################################
+	function scaled_error(u::Vector{Float64}, ref::Vector{Float64})::Float64
+
+		return maximum(
+			abs.(u .- ref) ./ (TARGET_ABSTOL .+ TARGET_RELTOL .* abs.(ref))
+		)
+
+	end
+
+	#################################################################################
+	# Reference solution of an ODE problem
+	#
+	# The first two solvers of REF_SOLVERS that succeed are used, with the tolerances
+	# REF_RELTOL and REF_ABSTOL: the first one gives the reference, and the second
+	# one is used to check it
+	#
+	# Returns
+	#
+	#     (ref, spread)
+	#
+	#     ref:    Final state of the reference solution,
+	#             or `nothing` if every solver failed
+	#     spread: Scaled error between the two solutions (NaN if only one succeeded).
+	#             The reference is reliable if spread ≤ REF_MAX_SPREAD
+	#################################################################################
+	function reference_solution(
+		prob::ODEProblem,
+	)::Tuple{Union{Vector{Float64},Nothing},Float64}
+
+		solutions = Vector{Float64}[]
+
+		for solver in REF_SOLVERS
+			u = final_state(prob, solver.alg; reltol=REF_RELTOL, abstol=REF_ABSTOL)
+			isnothing(u) || push!(solutions, u)
+			length(solutions) == 2 && break
+		end
+
+		isempty(solutions) && return (nothing, NaN)
+
+		spread = if length(solutions) == 2 
+			scaled_error(solutions[2], solutions[1])
+		else
+			NaN
+		end
+
+		return solutions[1], spread
+
+	end
+end;
+  ╠═╡ =#
+
+# ╔═╡ 0ef52f59-2663-498c-bad2-f7bdd1846a56
+# ╠═╡ skip_as_script = true
+#=╠═╡
+#####################################################################################
+# Run the benchmark for every solver in SOLVERS and the C library, 
+# for the test cases 1 to N_BENCH
+#
+# Returns
+#
+#     A NamedTuple with
+#
+#         labels: Names of the solvers, the ones in SOLVERS (in the same order)
+#                 followed by C_SOLVER
+#         times:  Runtime of each solver (rows) and test case (columns) [s].
+#                 NaN where the solver failed
+#         errors: Scaled error of each solver and test case (see `scaled_error`).
+#                 NaN where the solver failed or the reference is not reliable
+#         failed: true where the solver failed
+#         ref_ok: true for the test cases with a reliable reference solution
+#         thrown: Error message of the solvers that threw an error in the warm-up
+#                 run
+#####################################################################################
+function run_benchmark()
+
+	labels = [[solver.name for solver in SOLVERS]; C_SOLVER]
+
+	n_solvers = length(labels)
+
+	# Row of the C library
+	i_c = n_solvers
+
+	times  = fill(NaN, n_solvers, N_BENCH)
+	errors = fill(NaN, n_solvers, N_BENCH)
+	failed = falses(n_solvers, N_BENCH)
+	ref_ok = falses(N_BENCH)
+	thrown = Dict{String,String}()
+
+	# Silence the warnings of the failed integrations
+	Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+
+		# Warm-up, to exclude the compilation time from the runtimes
+		ic, base_params, it = test_case(1)
+		parameters = MODEL.ode_parameters(base_params, it)
+		prob = ode_problem(ic, parameters, it)
+
+		for solver in SOLVERS
+			try
+				solve(
+					prob, 
+					solver.alg; 
+					reltol=BENCH_RELTOL, 
+					abstol=BENCH_ABSTOL, 
+					save_everystep=false,
+				)
+			catch err
+				thrown[solver.name] = sprint(showerror, err)
+			end
+		end
+		reference_solution(prob)
+		solve_with_c(ic, parameters, it)
+
+		for i in 1:N_BENCH
+
+			ic, base_params, it = test_case(i)
+
+			# The same ODE parameters for every solver, 
+			# computed outside of the timed region
+			parameters = MODEL.ode_parameters(base_params, it)
+			prob       = ode_problem(ic, parameters, it)
+
+			ref, spread = reference_solution(prob)
+			ref_ok[i]   = !isnothing(ref) && spread <= REF_MAX_SPREAD
+
+			# Julia solvers
+			for (j, solver) in enumerate(SOLVERS)
+
+				u = final_state(
+					prob, 
+					solver.alg; 
+					reltol=BENCH_RELTOL, 
+					abstol=BENCH_ABSTOL,
+				)
+
+				if isnothing(u)
+					failed[j, i] = true
+					continue
+				end
+
+				times[j, i] = time_julia(
+					prob, 
+					solver.alg; 
+					reltol=BENCH_RELTOL, 
+					abstol=BENCH_ABSTOL,
+				)
+
+				if ref_ok[i]
+					errors[j, i] = scaled_error(u, ref)
+				end
+
+			end
+
+			# C library
+			u = solve_with_c(ic, parameters, it)
+
+			if isnothing(u)
+				failed[i_c, i] = true
+			else
+				times[i_c, i] = time_c(ic, parameters, it)
+
+				if ref_ok[i]
+					errors[i_c, i] = scaled_error(u, ref)
+				end
+			end
+
+		end
+
+	end
+
+	return (; labels, times, errors, failed, ref_ok, thrown)
+
 end;
   ╠═╡ =#
 
@@ -259,142 +641,154 @@ end;
 # ╠═╡ skip_as_script = true
 #=╠═╡
 #####################################################################################
-# Convenience wrapper around `MODEL.integrate_model()` to catch errors,
-# and print its runtime
+# Summary of the benchmark, with one row per solver
+#
+# Arguments
+#
+#     bench: Output of `run_benchmark()`
+#
+# Returns
+#
+#     A DataFrame with the columns
+#
+#         solver:             Name of the solver
+#         failures:           Number of failed integrations (of N_BENCH)
+#         inaccurate:         Number of results with a scaled error > 1, of the
+#                             test cases with a reliable reference solution
+#         max_error:          Maximum scaled error
+#         median_error:       Median scaled error
+#         total_ms:           Total runtime, over the test cases it solved [ms]
+#         median_μs:          Median runtime per test case [μs]
+#         speedup_vs_C:       Median over the test cases of t(C) / t(solver),
+#                             so > 1 means faster than the C library
+#         speedup_vs_default: Median over the test cases of 
+#                             t(DEFAULT_SOLVER) / t(solver),
+#                             so > 1 means faster than the current default
+#         eligible:           No failures, and accurate in every test case
+#
+#     The eligible solvers come first, sorted from fastest to slowest 
+#     by total runtime
 #####################################################################################
-function benchmark_jsolve(
-	parameters::Vector{Float64}, 
-	method::Tuple; 
-	phase::String="stellar"
-)::Nothing
+function benchmark_summary(bench::NamedTuple)::DataFrame
 
-	args = (method[1],)
-	name = method[2]
+	(; labels, times, errors, failed) = bench
 
-	# Parameters
-	# 
-	# fi:     Ionized fraction of the gas [dimensionless]
-	# ρ_cell: Total cell density          [mp * cm^(-3)]
-	# Z:      Metallicity                 [dimensionless]
-	# a:      Scale factor                [dimensionless]
-	# h:      Cell size                   [cm]
-	# Z_Si:   Mass fraction of Si         [dimensionless]
-	# Z_C:    Mass fraction of C          [dimensionless]
-	# it:     Integration time            [Myr]
-	fi, ρ_cell, Z, a, h, Z_Si, Z_C, it = parameters
+	i_c       = findfirst(==(C_SOLVER), labels)
+	i_default = findfirst(==(DEFAULT_SOLVER), labels)
 
-	# Index in the solution of the target phase
-    idx = MODEL.phase_name_to_index[phase]
-
-	# Initial dust fraction of the model (first entry of a cell) [dimensionless]
-	fd0 = MODEL.initial_dust_fraction(Z_Si, Z_C, Z)
-
-	# Initial conditions, [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
-	ic = [(1.0 - Z) * fi, (1.0 - Z) * (1.0 - fi), 0.0, 0.0, Z - fd0, fd0]
-
-	# Parameters for the ODEs, [ρ_cell, Z, a, h, Z_Si, Z_C]
-	base_params = [ρ_cell, Z, a, h, Z_Si, Z_C]
-
-	# Integration span, (ti, tf) [Myr]
-	tspan = (0.0, it)
-
-	benchmark = try
-		# First call, to exclude the compilation time
-		MODEL.integrate_model(ic, base_params, tspan; args)
-		@timed MODEL.integrate_model(ic, base_params, tspan; args)[end][idx]
-	catch
-		nothing
+	# Median of t(k) / t(j), over the test cases solved by both solvers
+	function median_ratio(j, k)
+		ratios = filter(isfinite, times[k, :] ./ times[j, :])
+		return isempty(ratios) ? NaN : median(ratios)
 	end
 
-	method_str = "Method: $(name)"
-	padding    = 20 - length(method_str)
-	
-	print(method_str * " "^padding * "  -  ")
+	rows = map(eachindex(labels)) do j
 
-	if isnothing(benchmark)
-		println("Failed.\n")
-	else
-		time  = @sprintf("%.3g", benchmark.time * exp10(6.0))
-		value = @sprintf("%.3g", benchmark.value)
-		println("Time: $(time) μs  -  Result = $(value).")
+		valid_errors = filter(isfinite, errors[j, :])
+		valid_times  = filter(isfinite, times[j, :])
+
+		n_failures   = count(failed[j, :])
+		n_inaccurate = count(>(1.0), valid_errors)
+
+		(
+			solver             = labels[j],
+			failures           = n_failures,
+			inaccurate         = n_inaccurate,
+			max_error          = isempty(valid_errors) ? NaN : maximum(valid_errors),
+			median_error       = isempty(valid_errors) ? NaN : median(valid_errors),
+			total_ms           = sum(valid_times; init=0.0) * 1.0e3,
+			median_μs          = isempty(valid_times) ? NaN : median(valid_times) * 1.0e6,
+			speedup_vs_C       = median_ratio(j, i_c),
+			speedup_vs_default = isnothing(i_default) ? NaN : median_ratio(j, i_default),
+			eligible           = n_failures == 0 && n_inaccurate == 0 && !isempty(valid_errors),
+		)
+
 	end
 
-	return nothing
+	summary_df = DataFrame(rows)
+
+	sort!(summary_df, [order(:eligible; rev=true), :total_ms])
+
+	return summary_df
 
 end;
   ╠═╡ =#
 
-# ╔═╡ 0b9f68f8-9911-44bd-8c98-779d83e20732
+# ╔═╡ 9f2efec3-82cd-490c-8f58-32e943218418
 # ╠═╡ skip_as_script = true
 #=╠═╡
-#####################################################################################
-# Convenience wrapper around `TESTING.integrate_with_c()` to catch errors,
-# and print its runtime
-#####################################################################################
-function benchmark_csolve(
-	parameters::Vector{Float64}; 
-	phase::String="stellar",
-)::Nothing
-
-	integrator = integrate_with_c(; phase)
-
-	# Parameters
-	# 
-	# fi:     Ionized fraction of the gas [dimensionless]
-	# ρ_cell: Total cell density          [mp * cm^(-3)]
-	# Z:      Metallicity                 [dimensionless]
-	# a:      Scale factor                [dimensionless]
-	# h:      Cell size                   [cm]
-	# Z_Si:   Mass fraction of Si         [dimensionless]
-	# Z_C:    Mass fraction of C          [dimensionless]
-	# it:     Integration time            [Myr]
-	fi, ρ_cell, Z, a, h, Z_Si, Z_C, it = parameters
-
-	# Initial dust fraction of the model [dimensionless]
-	fd0 = MODEL.initial_dust_fraction(Z_Si, Z_C, Z)
-
-	# Initial conditions, [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
-	ic = [(1.0 - Z) * fi, (1.0 - Z) * (1.0 - fi), 0.0, 0.0, Z - fd0, fd0]
-
-	# Parameters for the ODEs, [ρ_cell, Z, a, h, Z_Si, Z_C]
-	base_params = [ρ_cell, Z, a, h, Z_Si, Z_C]
-
-	# First call, to exclude the compilation time
-	integrator(ic, base_params, it)
-	benchmark = @timed integrator(ic, base_params, it)
-
-	print("Method: C library     -  ")
-
-	time  = @sprintf("%.3g", benchmark.time * exp10(6.0))
-	value = @sprintf("%.3g", benchmark.value)
-	println("Time: $(time) μs  -  Result = $(value).")
-
-	return nothing
-
-end;
+md"""
+## Results
+"""
   ╠═╡ =#
 
 # ╔═╡ 33298a96-8183-4ebf-a4f4-2859f5f9cbdc
 # ╠═╡ skip_as_script = true
 #=╠═╡
-begin
-	parameters = [
-		0.2,        # Ionized fraction of the gas [dimensionless]
-		10.0,       # Total cell density          [mp * cm^(-3)]
-		MODEL.Zsun, # Metallicity                 [dimensionless]
-		A_CTE,      # Scale factor                [dimensionless]
-		H_CTE,      # Cell size                   [cm]
-		Z_SI_CTE,   # Mass fraction of Si         [dimensionless]
-		Z_C_CTE,    # Mass fraction of C          [dimensionless]
-		10.0,       # Integration time            [Myr]
-	]
-	
-	benchmark_csolve(parameters; phase="stellar")
+bench = run_benchmark();
+  ╠═╡ =#
 
-	for method in methods
-		println()
-		benchmark_jsolve(parameters, method; phase="stellar")
+# ╔═╡ e68c17a0-c1d7-4f6e-a1b9-3d0d6c55f2a4
+# ╠═╡ skip_as_script = true
+#=╠═╡
+bench_summary = benchmark_summary(bench)
+  ╠═╡ =#
+
+# ╔═╡ 0b9f68f8-9911-44bd-8c98-779d83e20732
+# ╠═╡ skip_as_script = true
+#=╠═╡
+let
+	fmt(x) = @sprintf("%.3g", x)
+
+	eligible = bench_summary[bench_summary.eligible, :]
+	c_row    = bench_summary[findfirst(==(C_SOLVER), bench_summary.solver), :]
+
+	lines = [
+		"## Selection",
+		"",
+		"Test cases with a reliable reference solution: $(count(bench.ref_ok)) of $(N_BENCH) (the accuracy is only checked in those).",
+	]
+
+	if isempty(eligible)
+
+		# Fall back on the most robust solver
+		fallback = sort(bench_summary, [:failures, :inaccurate, :max_error])[1, :]
+
+		push!(lines, "", "**No solver passed all the checks.** The most robust one was **$(fallback.solver)**, with $(fallback.failures) failed integrations and $(fallback.inaccurate) inaccurate results. Check the failed test cases, or the target accuracy (`TARGET_RELTOL`, `TARGET_ABSTOL`).")
+
+	else
+
+		best = eligible[1, :]
+
+		if best.solver == C_SOLVER
+			push!(lines, "", "**Fastest solver: the C library** (GSL `msadams`), with a total runtime of $(fmt(best.total_ms)) ms, and a median speed-up of $(fmt(best.speedup_vs_default))× with respect to $(DEFAULT_SOLVER).")
+		else
+			push!(lines, "", "**Fastest solver: $(best.solver)**, with a total runtime of $(fmt(best.total_ms)) ms, and a median speed-up of $(fmt(best.speedup_vs_C))× with respect to the C library, and $(fmt(best.speedup_vs_default))× with respect to $(DEFAULT_SOLVER).")
+		end
+
+		julia_eligible = eligible[eligible.solver .!= C_SOLVER, :]
+
+		if isempty(julia_eligible)
+
+			push!(lines, "", "No Julia solver passed all the checks, so the default of `MODEL.integrate_model` should not be changed.")
+
+		else
+
+			best_julia = julia_eligible[1, :]
+
+			if best_julia.solver != best.solver
+				push!(lines, "", "**Fastest Julia solver: $(best_julia.solver)**, with a total runtime of $(fmt(best_julia.total_ms)) ms, and a median speed-up of $(fmt(best_julia.speedup_vs_C))× with respect to the C library, and $(fmt(best_julia.speedup_vs_default))× with respect to $(DEFAULT_SOLVER).")
+			end
+
+		end
+
 	end
+
+	if !c_row.eligible
+		push!(lines, "", "The C library did not pass the checks: $(c_row.failures) failed integrations and $(c_row.inaccurate) inaccurate results (maximum scaled error of $(fmt(c_row.max_error))).")
+	end
+
+	Markdown.parse(join(lines, "\n"))
 end
   ╠═╡ =#
 
@@ -402,46 +796,6 @@ end
 # ╠═╡ skip_as_script = true
 #=╠═╡
 md"# Testing"
-  ╠═╡ =#
-
-# ╔═╡ 12889c08-16c8-4574-acbd-83e05fb1e4dc
-# ╠═╡ skip_as_script = true
-#=╠═╡
-#####################################################################################
-# Initial conditions and parameters of the test case `i`
-# 
-# Arguments
-# 
-#     i: Index of the test case, from 1 to N_ERR
-# 
-# Returns
-# 
-#     (ic, base_params, it), with the initial conditions computed as in the model
-#####################################################################################
-function test_case(i::Int)::Tuple{Vector{Float64},Vector{Float64},Float64}
-
-	fi = exp10(fi_list[i])
-	ρc = exp10(ρc_list[i])
-	Z  = exp10(Z_list[i]) * MODEL.Zsun
-	a  = a_list[i]
-	h  = exp10(h_list[i])
-	it = exp10(it_list[i])
-
-	# Si and C mass fractions, scattered around the solar pattern of Asplund (2009)
-	Z_Si = exp10(Z_Si_list[i]) * MODEL.Z_Si_A09 * Z / MODEL.Z_A09
-	Z_C  = exp10(Z_C_list[i]) * MODEL.Z_C_A09 * Z / MODEL.Z_A09
-
-	# Initial dust fraction, between 0 and the maximum dust fraction
-	fd0 = fd0_list[i] * MODEL.max_dust_fraction(Z_Si, Z_C, Z)
-
-	# [fi(0), fa(0), fm(0), fs(0), fZ(0), fd(0)]
-	ic = [(1.0 - Z) * fi, (1.0 - Z) * (1.0 - fi), 0.0, 0.0, Z - fd0, fd0]
-
-	base_params = [ρc, Z, a, h, Z_Si, Z_C]
-
-	return ic, base_params, it
-
-end;
   ╠═╡ =#
 
 # ╔═╡ e6aec66b-dd6a-4483-84a9-8a18975d1735
@@ -491,7 +845,7 @@ function test_integration()::Nothing
 
 	end
 
-	# Report the failed integrations 
+	# Report the failed integrations
 	# The inputs can be recovered with `test_case(i)`
 	println("Failed integrations (of $(N_ERR)):")
 	println("\tC:     $(length(failed_c))")
@@ -555,7 +909,10 @@ Interpolations = "a98d9a8b-a2ab-59e6-89dd-64a1c18fca59"
 Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Measurements = "eff96d63-e80a-5855-80a2-b1b0885c5ab7"
+ODEInterfaceDiffEq = "09606e27-ecf5-54fc-bb29-004bd9f985bf"
 OrdinaryDiffEqBDF = "6ad6398a-0878-4a85-9266-38940aa047c8"
+OrdinaryDiffEqExtrapolation = "becaefa8-8ca2-5cf9-886d-c06f3d2bd2c4"
+OrdinaryDiffEqFIRK = "5960d6e9-dd7a-4743-88e7-cf307b64f125"
 OrdinaryDiffEqNordsieck = "c9986a66-5c92-4813-8696-a7ec84c806c8"
 OrdinaryDiffEqRosenbrock = "43230ef6-c299-4910-a778-202eb28ce4ce"
 OrdinaryDiffEqSDIRK = "2d112036-d095-4a1e-ab9a-08536f3ecdbf"
@@ -566,6 +923,7 @@ QuadGK = "1fd47b50-473d-5c70-9696-f719f8f3bcdc"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
+Sundials = "c3572dad-4567-51f8-b174-8c6c989267f4"
 Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
 TikzPictures = "37f6aa50-8035-52d0-81c2-5a1d08754b2d"
 Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
@@ -578,15 +936,19 @@ DataFrames = "~1.8.3"
 DifferentialEquations = "~8.1.1"
 Interpolations = "~0.16.3"
 Measurements = "~2.14.1"
+ODEInterfaceDiffEq = "~5.4.0"
 OrdinaryDiffEqBDF = "~2.4.15"
+OrdinaryDiffEqExtrapolation = "~2.6.5"
+OrdinaryDiffEqFIRK = "~2.8.9"
 OrdinaryDiffEqNordsieck = "~2.3.2"
 OrdinaryDiffEqRosenbrock = "~2.7.5"
-OrdinaryDiffEqSDIRK = "~2.9.9"
+OrdinaryDiffEqSDIRK = "~2.9.10"
 PlutoLinks = "~0.1.8"
 PlutoUI = "~0.7.84"
 QuadGK = "~2.11.3"
 StatsBase = "~0.34.14"
-Symbolics = "~7.52.0"
+Sundials = "~6.8.1"
+Symbolics = "~7.52.1"
 TikzPictures = "~3.5.2"
 Unitful = "~1.29.0"
 UnitfulAstro = "~1.2.2"
@@ -596,9 +958,9 @@ UnitfulAstro = "~1.2.2"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.4"
+julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "f24aa2df8e0135c59b50a87bdb5976af519b249f"
+project_hash = "cb280ecfada1094bc3b4e0f088dfce291f7d1f4f"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -779,6 +1141,13 @@ registries = "General"
 uuid = "b2a6c25c-c996-4615-94ab-6e519ffb8690"
 version = "1.1.0"
 
+[[deps.BitTwiddlingConvenienceFunctions]]
+deps = ["Static"]
+git-tree-sha1 = "f21cfd4950cb9f0587d5067e69405ad2acd27b87"
+registries = "General"
+uuid = "62783981-4cbd-42fc-bca8-16325de8dc4b"
+version = "0.1.6"
+
 [[deps.BracketingNonlinearSolve]]
 deps = ["CommonSolve", "ConcreteStructs", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging"]
 git-tree-sha1 = "eb9173c58f6c13446d92d8077abb27fa01b36b09"
@@ -804,6 +1173,19 @@ git-tree-sha1 = "4d0b66ab0ba8ed6fccfd82631775b22fc1f6823a"
 registries = "General"
 uuid = "6e34b625-4abd-537c-b88f-471c36dfa7a0"
 version = "1.0.10"
+
+[[deps.CEnum]]
+git-tree-sha1 = "389ad5c84de1ae7cf0e28e381131c98ea87d54fc"
+registries = "General"
+uuid = "fa961155-64e5-5f13-b03f-caf6b980ea82"
+version = "0.5.0"
+
+[[deps.CPUSummary]]
+deps = ["CpuId", "IfElse", "PrecompileTools", "Preferences", "Static"]
+git-tree-sha1 = "f3a21d7fc84ba618a779d1ed2fcca2e682865bab"
+registries = "General"
+uuid = "2a0fbf3d-bb9c-48f3-b0a9-814d99fd7ab9"
+version = "0.2.7"
 
 [[deps.CRC32c]]
 uuid = "8bf52ea8-c179-5cab-976a-9e18b702a9bc"
@@ -871,6 +1253,13 @@ git-tree-sha1 = "12f9540406976e23eb2d7396d5bbe6e0e7be7874"
 registries = "General"
 uuid = "608a59af-f2a3-5ad4-90b4-758bdf3122a7"
 version = "3.5.4"
+
+[[deps.CloseOpenIntervals]]
+deps = ["Static", "StaticArrayInterface"]
+git-tree-sha1 = "05ba0d07cd4fd8b7a39541e31a7b0254704ea581"
+registries = "General"
+uuid = "fb6a15b2-703c-40df-9091-08a04967cfa9"
+version = "0.1.13"
 
 [[deps.CodeTracking]]
 deps = ["InteractiveUtils", "REPL", "UUIDs"]
@@ -995,6 +1384,13 @@ registries = "General"
 uuid = "a38c48d9-6df1-5ac9-9223-b6ada3b5572b"
 version = "0.1.0+0"
 
+[[deps.CpuId]]
+deps = ["Markdown", "PrecompileTools"]
+git-tree-sha1 = "5dbd5150b96f29553fc3b553c6bfb0eadf7ac204"
+registries = "General"
+uuid = "adafc99b-e345-5852-983c-f28acb93d879"
+version = "0.3.3"
+
 [[deps.Crayons]]
 git-tree-sha1 = "54b76cbb40d9a0f5368c880725b2f141da77c94f"
 registries = "General"
@@ -1058,10 +1454,10 @@ version = "1.9.1"
 
 [[deps.DiffEqBase]]
 deps = ["ArrayInterface", "BracketingNonlinearSolve", "DocStringExtensions", "FastBroadcast", "FastClosures", "FastPower", "FunctionWrappers", "FunctionWrappersWrappers", "LinearAlgebra", "Logging", "Markdown", "MuladdMacro", "PrecompileTools", "Printf", "RecursiveArrayTools", "Reexport", "RespecializeParams", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "StaticArraysCore", "SymbolicIndexingInterface", "TruncatedStacktraces"]
-git-tree-sha1 = "f0887c258939a176f2e15bc3f73089f2833332ac"
+git-tree-sha1 = "822f12e7090b9a9df2c4da6346e5200f360a887e"
 registries = "General"
 uuid = "2b5f629d-d688-5b77-993f-72d75c75574e"
-version = "7.23.0"
+version = "7.23.1"
 
     [deps.DiffEqBase.extensions]
     DiffEqBaseCUDAExt = "CUDA"
@@ -1102,10 +1498,10 @@ version = "7.23.0"
 
 [[deps.DiffEqNoiseProcess]]
 deps = ["CommonSolve", "DiffEqBase", "Distributions", "GPUArraysCore", "LinearAlgebra", "Markdown", "PoissonRandom", "PrecompileTools", "QuadGK", "Random", "RecipesBase", "RecursiveArrayTools", "ResettableStacks", "SciMLBase", "StaticArraysCore", "Statistics"]
-git-tree-sha1 = "891caab6046d57486f779b529bfbfebcdeada50a"
+git-tree-sha1 = "eb83cea5da3e365bb7847d2961e5370b21d58795"
 registries = "General"
 uuid = "77a26b50-5914-5dd7-bc55-306e6241c503"
-version = "5.36.5"
+version = "5.36.6"
 
     [deps.DiffEqNoiseProcess.extensions]
     DiffEqNoiseProcessOptimExt = "Optim"
@@ -1341,10 +1737,10 @@ version = "3.3.12+0"
 
 [[deps.FastBroadcast]]
 deps = ["ArrayInterface", "LinearAlgebra", "PrecompileTools"]
-git-tree-sha1 = "093bf5e9ea63b36032240033ec2f149088fc0926"
+git-tree-sha1 = "3718c5f08f0e328bb23a5d69fc9d7a07e1fbf7d3"
 registries = "General"
 uuid = "7034ab61-46d4-4ed7-9d0f-46aef9175898"
-version = "1.5.1"
+version = "1.5.2"
 
     [deps.FastBroadcast.extensions]
     FastBroadcastPolyesterExt = "Polyester"
@@ -1361,6 +1757,13 @@ git-tree-sha1 = "acebe244d53ee1b461970f8910c235b259e772ef"
 registries = "General"
 uuid = "9aa1b823-49e4-5ca5-8b0f-3971ec8bab6a"
 version = "0.3.2"
+
+[[deps.FastGaussQuadrature]]
+deps = ["LinearAlgebra", "SpecialFunctions", "StaticArrays"]
+git-tree-sha1 = "4916117dd032ec5959b7633aedbbac408ca5ddeb"
+registries = "General"
+uuid = "442a2c76-b920-505d-bb47-c5924d526838"
+version = "1.3.0"
 
 [[deps.FastPower]]
 deps = ["PrecompileTools"]
@@ -1455,10 +1858,10 @@ version = "2.18.4+0"
 
 [[deps.ForwardDiff]]
 deps = ["CommonSubexpressions", "DiffResults", "DiffRules", "LinearAlgebra", "LogExpFunctions", "NaNMath", "Preferences", "Printf", "Random", "SpecialFunctions"]
-git-tree-sha1 = "a6fec1fb7a2cebfa203852419f4f7bdd3f9a8b38"
+git-tree-sha1 = "ba05449e1d19e1ddcfcaa9aa9e2831a47e730d10"
 registries = "General"
 uuid = "f6369f11-7733-5829-9624-2563aa707210"
-version = "1.5.0"
+version = "1.5.1"
 weakdeps = ["StaticArrays"]
 
     [deps.ForwardDiff.extensions]
@@ -1599,6 +2002,12 @@ git-tree-sha1 = "0ee181ec08df7d7c911901ea38baf16f755114dc"
 registries = "General"
 uuid = "b5f81e59-6552-4d32-b1f0-c071b021bf89"
 version = "1.0.0"
+
+[[deps.IfElse]]
+git-tree-sha1 = "debdd00ffef04665ccbb3e150747a77560e8fad1"
+registries = "General"
+uuid = "615f187c-cbe4-4ef1-ba3b-2fcf58d6d173"
+version = "0.1.1"
 
 [[deps.Inflate]]
 git-tree-sha1 = "d1b1b796e47d94588b3757fe84fbf65a5ec4a80d"
@@ -1794,10 +2203,10 @@ version = "10.2.0"
 
 [[deps.Krylov]]
 deps = ["LinearAlgebra", "Printf", "SparseArrays"]
-git-tree-sha1 = "b13076e4fff6ea0d0a5ddd9b939a11ca2027755a"
+git-tree-sha1 = "0f6af98bcfaeb677a65a5f07d16a9de66a62f923"
 registries = "General"
 uuid = "ba0b0d4f-ebba-5204-a429-3ac8c609bfb7"
-version = "0.10.12"
+version = "0.10.13"
 
 [[deps.LERC_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
@@ -1812,15 +2221,11 @@ git-tree-sha1 = "39c09ebca1cb8a4b2b18a30c37c399f08cdeaa56"
 registries = "General"
 uuid = "2faa5264-e118-4071-8864-e10559f68c7c"
 version = "2.2.3"
+weakdeps = ["Polyester", "PureKLU", "SparseArrays"]
 
     [deps.LHLFactorization.extensions]
     LHLFactorizationPolyesterExt = "Polyester"
     LHLFactorizationSparseExt = ["PureKLU", "SparseArrays"]
-
-    [deps.LHLFactorization.weakdeps]
-    Polyester = "f517fe37-dbe3-4b94-8317-1923a5111588"
-    PureKLU = "0c0d3e7f-3a8b-4f7e-b6f1-9a4d2e7c1f01"
-    SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 
 [[deps.LLVMOpenMP_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -1842,6 +2247,13 @@ registries = "General"
 uuid = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 version = "1.4.1"
 
+[[deps.LayoutPointers]]
+deps = ["ArrayInterface", "LinearAlgebra", "ManualMemory", "SIMDTypes", "Static", "StaticArrayInterface"]
+git-tree-sha1 = "a9eaadb366f5493a5654e843864c13d8b107548c"
+registries = "General"
+uuid = "10f19ff3-798f-405d-979b-55457f8fc047"
+version = "0.1.17"
+
 [[deps.LazyArtifacts]]
 deps = ["Artifacts", "Pkg"]
 uuid = "4af54fe1-eca0-43a8-85a7-787d91b784e3"
@@ -1862,7 +2274,7 @@ version = "1.0.0"
 [[deps.LibCURL_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "LibSSH2_jll", "Libdl", "OpenSSL_jll", "Zlib_jll", "Zstd_jll", "nghttp2_jll"]
 uuid = "deac9b47-8bc7-5906-a0fe-35ac56dc84c0"
-version = "8.22.0+0"
+version = "8.23.0+0"
 
 [[deps.LibGit2]]
 deps = ["LibGit2_jll", "NetworkOptions", "Printf", "SHA"]
@@ -2111,6 +2523,12 @@ registries = "General"
 uuid = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
 version = "0.5.17"
 
+[[deps.ManualMemory]]
+git-tree-sha1 = "bcaef4fc7a0cfe2cba636d84cda54b5e4e4ca3cd"
+registries = "General"
+uuid = "d125e4d3-2237-4719-b19c-fa641b8a4667"
+version = "0.1.8"
+
 [[deps.Markdown]]
 deps = ["Base64", "JuliaSyntaxHighlighting", "StyledStrings"]
 uuid = "d6f4376e-aef5-505a-96c1-9c027394607a"
@@ -2170,7 +2588,7 @@ version = "0.3.13"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.11.5"
+version = "2026.12.3"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
@@ -2309,10 +2727,10 @@ version = "2.10.0"
 
 [[deps.NonlinearSolveQuasiNewton]]
 deps = ["ArrayInterface", "CommonSolve", "ConcreteStructs", "LinearAlgebra", "LinearSolve", "MaybeInplace", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "StaticArraysCore"]
-git-tree-sha1 = "f0156ade635d8465ff2442f21a637491b3e2d400"
+git-tree-sha1 = "a9a2348e5e871d5423145b6d45f98de18c509b54"
 registries = "General"
 uuid = "9a2c21bd-3a47-402d-9113-8faf9a0ee114"
-version = "1.16.0"
+version = "1.16.1"
 weakdeps = ["ForwardDiff"]
 
     [deps.NonlinearSolveQuasiNewton.extensions]
@@ -2328,6 +2746,27 @@ weakdeps = ["ForwardDiff"]
 
     [deps.NonlinearSolveSpectralMethods.extensions]
     NonlinearSolveSpectralMethodsForwardDiffExt = "ForwardDiff"
+
+[[deps.ODEInterface]]
+deps = ["Dates", "Libdl", "LinearAlgebra", "Markdown", "ODEInterface_jll", "Unicode"]
+git-tree-sha1 = "4d8949ee9ef34bc2445f89e7064b19a54a6ab962"
+registries = "General"
+uuid = "54ca160b-1b9f-5127-a996-1867f4bc2a2c"
+version = "0.5.2"
+
+[[deps.ODEInterfaceDiffEq]]
+deps = ["Compat", "DataStructures", "DiffEqBase", "FunctionWrappers", "LinearAlgebra", "ODEInterface", "PrecompileTools", "SciMLBase", "SciMLLogging", "SciMLStructures"]
+git-tree-sha1 = "58dccd73d3e394aff20f3d86ffff420c8384b112"
+registries = "General"
+uuid = "09606e27-ecf5-54fc-bb29-004bd9f985bf"
+version = "5.4.0"
+
+[[deps.ODEInterface_jll]]
+deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl"]
+git-tree-sha1 = "56ad5100373a60d319f0da9d76e12bdc0e6c65be"
+registries = "General"
+uuid = "c771fb93-2439-5ece-a3b3-58fecce82101"
+version = "0.0.2+2"
 
 [[deps.OffsetArrays]]
 git-tree-sha1 = "750d0f2b5aac238d50dfee5f7a44fae3175a3305"
@@ -2366,7 +2805,7 @@ version = "0.8.7+0"
 [[deps.OpenSSL_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "458c3c95-2e84-50aa-8efc-19380b2a3a95"
-version = "3.5.8+0"
+version = "3.5.10+0"
 
 [[deps.OpenSpecFun_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl"]
@@ -2443,6 +2882,24 @@ weakdeps = ["SparseArrays"]
     [deps.OrdinaryDiffEqDifferentiation.extensions]
     OrdinaryDiffEqDifferentiationSparseArraysExt = "SparseArrays"
 
+[[deps.OrdinaryDiffEqExtrapolation]]
+deps = ["ADTypes", "CommonSolve", "DiffEqBase", "FastBroadcast", "FastPower", "LinearSolve", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators"]
+git-tree-sha1 = "4f89d19b282ff16482425a7fafcd133f7e67c60a"
+registries = "General"
+uuid = "becaefa8-8ca2-5cf9-886d-c06f3d2bd2c4"
+version = "2.6.5"
+weakdeps = ["Polyester"]
+
+    [deps.OrdinaryDiffEqExtrapolation.extensions]
+    OrdinaryDiffEqExtrapolationPolyesterExt = "Polyester"
+
+[[deps.OrdinaryDiffEqFIRK]]
+deps = ["ADTypes", "DiffEqBase", "FastBroadcast", "FastGaussQuadrature", "FastPower", "LinearAlgebra", "LinearSolve", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "Polyester", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLOperators", "SparseArrays"]
+git-tree-sha1 = "da0c3e9bdc9c73f31270870aae46eeb20f7374ed"
+registries = "General"
+uuid = "5960d6e9-dd7a-4743-88e7-cf307b64f125"
+version = "2.8.9"
+
 [[deps.OrdinaryDiffEqNonlinearSolve]]
 deps = ["ADTypes", "ArrayInterface", "CommonSolve", "ConstructionBase", "DiffEqBase", "FastBroadcast", "FastClosures", "ForwardDiff", "LinearAlgebra", "LinearSolve", "MuladdMacro", "NonlinearSolve", "NonlinearSolveBase", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "PreallocationTools", "RecursiveArrayTools", "SciMLBase", "SciMLOperators", "SciMLPublic", "SimpleNonlinearSolve", "SparseArrays", "StaticArraysCore"]
 git-tree-sha1 = "a358f2333cf930510dfd2f0245581c021de84f0d"
@@ -2472,10 +2929,10 @@ version = "2.4.2"
 
 [[deps.OrdinaryDiffEqSDIRK]]
 deps = ["ADTypes", "CommonSolve", "ConstructionBase", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "11611afd168ac6c064daff12e6abed1e10cca73a"
+git-tree-sha1 = "7a560e5f63b27f360540bf43ed68fd78c726d734"
 registries = "General"
 uuid = "2d112036-d095-4a1e-ab9a-08536f3ecdbf"
-version = "2.9.9"
+version = "2.9.10"
 
 [[deps.OrdinaryDiffEqTsit5]]
 deps = ["CommonSolve", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
@@ -2494,7 +2951,7 @@ version = "2.4.2"
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "efcefdf7-47ab-520b-bdef-62a2eaa19f15"
-version = "10.47.0+0"
+version = "10.49.1+0"
 
 [[deps.PDMats]]
 deps = ["LinearAlgebra", "SparseArrays", "SuiteSparse"]
@@ -2557,6 +3014,20 @@ git-tree-sha1 = "cfa4b98b188c5b41cff9a19b637db6ccb5ec8f99"
 registries = "General"
 uuid = "e409e4f3-bfea-5376-8464-e040bb5c01ab"
 version = "0.4.15"
+
+[[deps.Polyester]]
+deps = ["ArrayInterface", "BitTwiddlingConvenienceFunctions", "CPUSummary", "IfElse", "ManualMemory", "PolyesterWeave", "Static", "StaticArrayInterface", "StrideArraysCore", "ThreadingUtilities"]
+git-tree-sha1 = "16bbc30b5ebea91e9ce1671adc03de2832cff552"
+registries = "General"
+uuid = "f517fe37-dbe3-4b94-8317-1923a5111588"
+version = "0.7.19"
+
+[[deps.PolyesterWeave]]
+deps = ["BitTwiddlingConvenienceFunctions", "CPUSummary", "IfElse", "Static", "ThreadingUtilities"]
+git-tree-sha1 = "645bed98cd47f72f67316fd42fc47dee771aefcd"
+registries = "General"
+uuid = "1d0040c9-8b98-4ee7-8388-3f51789ca0ad"
+version = "0.2.2"
 
 [[deps.Polynomials]]
 deps = ["LinearAlgebra", "OrderedCollections", "Setfield", "SparseArrays"]
@@ -2879,6 +3350,12 @@ version = "0.5.27"
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 version = "1.0.0"
 
+[[deps.SIMDTypes]]
+git-tree-sha1 = "330289636fb8107c5f32088d2741e9fd7a061a5c"
+registries = "General"
+uuid = "94e857df-77ce-4151-89e5-788b33177be4"
+version = "0.1.0"
+
 [[deps.SciMLBase]]
 deps = ["ADTypes", "Accessors", "Adapt", "ArrayInterface", "CommonSolve", "ConstructionBase", "Distributed", "DocStringExtensions", "EnumX", "FindFirstFunctions", "FunctionWrappersWrappers", "IteratorInterfaceExtensions", "LinearAlgebra", "Logging", "LoggingExtras", "Markdown", "PreallocationTools", "PrecompileTools", "Preferences", "Printf", "Random", "RecipesBase", "RecursiveArrayTools", "RuntimeGeneratedFunctions", "SciMLLogging", "SciMLOperators", "SciMLPublic", "SciMLStructures", "StaticArraysCore", "Statistics", "SymbolicIndexingInterface"]
 git-tree-sha1 = "4b60fbc135ed36f3eb2d59f4859354d1f25e51fa"
@@ -3139,6 +3616,25 @@ registries = "General"
 uuid = "40b095a5-5852-4c12-98c7-d43bf788e795"
 version = "2.5.5"
 
+[[deps.Static]]
+deps = ["CommonWorldInvalidations", "IfElse", "PrecompileTools", "SciMLPublic"]
+git-tree-sha1 = "474a5283ad435618090122872eea6a8165ea6bcf"
+registries = "General"
+uuid = "aedffcd0-7271-4cad-89d0-dc628f76c6d3"
+version = "1.4.6"
+
+[[deps.StaticArrayInterface]]
+deps = ["ArrayInterface", "Compat", "IfElse", "LinearAlgebra", "PrecompileTools", "SciMLPublic", "Static"]
+git-tree-sha1 = "2a635e15d5035c53b345077c947f31ff91744078"
+registries = "General"
+uuid = "0d7ed370-da01-4f52-bd93-41d350b8b718"
+version = "1.10.0"
+weakdeps = ["OffsetArrays", "StaticArrays"]
+
+    [deps.StaticArrayInterface.extensions]
+    StaticArrayInterfaceOffsetArraysExt = "OffsetArrays"
+    StaticArrayInterfaceStaticArraysExt = "StaticArrays"
+
 [[deps.StaticArrays]]
 deps = ["LinearAlgebra", "PrecompileTools", "Random", "StaticArraysCore"]
 git-tree-sha1 = "e2d2ac3446375f17ddd340b197c2ea9fffbb6daa"
@@ -3215,6 +3711,13 @@ registries = "General"
 uuid = "90dbc90e-856a-4131-af2c-e8c5aa0f35b5"
 version = "2.1.1"
 
+[[deps.StrideArraysCore]]
+deps = ["ArrayInterface", "CloseOpenIntervals", "IfElse", "LayoutPointers", "LinearAlgebra", "ManualMemory", "SIMDTypes", "Static", "StaticArrayInterface", "ThreadingUtilities"]
+git-tree-sha1 = "5316097111523c9a970596a5b33cfea5f92e8581"
+registries = "General"
+uuid = "7792a7ef-975c-4747-a70f-980b88e8d1da"
+version = "0.5.9"
+
 [[deps.StringManipulation]]
 deps = ["PrecompileTools", "StyledStrings"]
 git-tree-sha1 = "9e3a02d73a8f0a9be04e677dbef758aab40f8bea"
@@ -3234,6 +3737,26 @@ uuid = "4607b0f0-06f3-5cda-b6b1-a6196a1729e9"
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl", "libblastrampoline_jll"]
 uuid = "bea87d4a-7f5b-5778-9afe-8cc45184846c"
 version = "7.10.1+0"
+
+[[deps.Sundials]]
+deps = ["Accessors", "ArrayInterface", "CEnum", "DataStructures", "DiffEqBase", "Libdl", "LinearAlgebra", "LinearSolve", "Logging", "NonlinearSolveBase", "PrecompileTools", "SciMLBase", "SciMLLogging", "SciMLOperators", "SparseArrays", "Sundials_jll", "SymbolicIndexingInterface"]
+git-tree-sha1 = "e63628d3388c7071d3b20bf8c9268bc01775932d"
+registries = "General"
+uuid = "c3572dad-4567-51f8-b174-8c6c989267f4"
+version = "6.8.1"
+
+    [deps.Sundials.extensions]
+    FixedSizeArraysExt = "FixedSizeArrays"
+
+    [deps.Sundials.weakdeps]
+    FixedSizeArrays = "3821ddf9-e5b5-40d5-8e25-6813ab96b5e2"
+
+[[deps.Sundials_jll]]
+deps = ["Artifacts", "JLLWrappers", "Libdl", "SuiteSparse_jll", "libblastrampoline_jll"]
+git-tree-sha1 = "a61e0cc11f8d9bf4ace75c1eff5390d356a853da"
+registries = "General"
+uuid = "fb77eaff-e24c-56d4-86b1-d163f2edb164"
+version = "7.9.0+0"
 
 [[deps.SymbolicIndexingInterface]]
 deps = ["Accessors", "ArrayInterface", "PrecompileTools", "RuntimeGeneratedFunctions", "StaticArraysCore"]
@@ -3274,10 +3797,10 @@ version = "4.56.4"
 
 [[deps.Symbolics]]
 deps = ["ADTypes", "AbstractPlutoDingetjes", "ArrayInterface", "Bijections", "CommonWorldInvalidations", "ConstructionBase", "DataStructures", "DiffRules", "DocStringExtensions", "DomainSets", "DynamicPolynomials", "IntervalSets", "Libdl", "LinearAlgebra", "LogExpFunctions", "MacroTools", "Markdown", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "PrecompileTools", "Preferences", "Primes", "RecipesBase", "RuntimeGeneratedFunctions", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "SymbolicLimits", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "e2a328c3f7ea41dab835a72f93560aed089fce01"
+git-tree-sha1 = "021a829b5c8eecc1401471b804909b30b50ba13b"
 registries = "General"
 uuid = "0c5d862f-8b57-4792-8d23-62f2024744c7"
-version = "7.52.0"
+version = "7.52.1"
 
     [deps.Symbolics.extensions]
     SymbolicsD3TreesExt = "D3Trees"
@@ -3345,6 +3868,13 @@ version = "2.0.1"
 deps = ["InteractiveUtils", "Logging", "Random", "Serialization"]
 uuid = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 version = "1.11.0"
+
+[[deps.ThreadingUtilities]]
+deps = ["ManualMemory"]
+git-tree-sha1 = "e12924c87b5476110130841e973ba9b9f20ae599"
+registries = "General"
+uuid = "8290d209-cae3-49c0-8002-c8c24d57dab5"
+version = "0.5.7"
 
 [[deps.TikzPictures]]
 deps = ["LaTeXStrings", "Poppler_jll", "tectonic_jll"]
@@ -3518,12 +4048,12 @@ version = "1.6.0+0"
 [[deps.Zlib_jll]]
 deps = ["Libdl"]
 uuid = "83775a58-1f1d-513f-b197-d71354ab007a"
-version = "1.3.2+0"
+version = "1.4.0+0"
 
 [[deps.Zstd_jll]]
 deps = ["CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3161d3a3-bdf6-5164-811a-617609db77b4"
-version = "1.5.7+1"
+version = "1.6.0+1"
 
 [[deps.libblastrampoline_jll]]
 deps = ["Artifacts", "Libdl"]
@@ -3574,17 +4104,23 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─37d6dce2-6ff5-41c4-af26-4abe29c79b8b
 # ╠═86937c80-bd66-4718-86af-9d9b73f01a3d
 # ╠═6ef7b16b-d12a-4099-bccc-c72a055df420
+# ╠═12889c08-16c8-4574-acbd-83e05fb1e4dc
 # ╟─161c897d-a7a1-4528-b201-571c17761ce4
 # ╠═409aa356-dbf0-4b35-ab11-d82366fef73f
-# ╠═56e869cd-c371-4141-9e4d-ed8420990ede
+# ╠═f44be891-8f09-49a8-8ad9-5bad4e6f9580
 # ╟─16184946-3492-4e74-9ed6-8fe7fadea504
+# ╠═061f74e8-6b7c-4d64-8f0e-9f4cba3cbd57
 # ╟─0d6bf055-337a-4a02-a832-7d08a3853e9c
+# ╠═322d38a4-23b5-4969-8469-b06d64a938ee
 # ╠═5a31770d-8a52-4aa7-8874-ab3a5c98623d
+# ╠═844d3769-4bdf-4ae7-8d99-6fd54d5d1646
+# ╠═0ef52f59-2663-498c-bad2-f7bdd1846a56
 # ╠═59a06a84-6070-41d3-b615-c8348adf91ab
-# ╠═0b9f68f8-9911-44bd-8c98-779d83e20732
+# ╟─9f2efec3-82cd-490c-8f58-32e943218418
 # ╠═33298a96-8183-4ebf-a4f4-2859f5f9cbdc
+# ╠═e68c17a0-c1d7-4f6e-a1b9-3d0d6c55f2a4
+# ╟─0b9f68f8-9911-44bd-8c98-779d83e20732
 # ╟─9ca67205-5f43-4d6b-9d20-8a692915581d
-# ╠═12889c08-16c8-4574-acbd-83e05fb1e4dc
 # ╠═e6aec66b-dd6a-4483-84a9-8a18975d1735
 # ╠═06dba542-6b7c-426a-8d76-bec153f1eeae
 # ╟─00000000-0000-0000-0000-000000000001
