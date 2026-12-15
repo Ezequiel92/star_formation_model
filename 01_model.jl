@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.1
 
 using Markdown
 using InteractiveUtils
@@ -54,7 +54,7 @@ md"""
 
 We modeled the interstellar medium as a multiphase structure made up of six components. Three correspond to different phases of hydrogen: ionized ($\sim 10^4 \, \mathrm{K}$), atomic ($\sim 100 \, \mathrm{K}$), and molecular ($\sim 10 \, \mathrm{K}$) gas. The other components are: metals, stars, and dust.
 
-For each mass-transfer reaction between phases, only the dominant pathway is considered. Although the ISM consists primarily of hydrogen and helium, we model only hydrogen-related reactions, as they govern the key processes involved. These include the photoionization of atoms, the recombination of electrons with ions, the formation of molecular hydrogen from atomic hydrogen, and its destruction via photodissociation by ultraviolet radiation. Additionally, we account for the production of ionized gas, metals, and dust by supernovae, the formation and destruction of dust from and into metals, and the formation of stars from molecular gas.
+For each mass-transfer reaction between phases, only the dominant pathway is considered. Although the ISM consists primarily of hydrogen and helium, we model only hydrogen-related reactions, as they govern the key processes involved. These include the photoionisation of atoms, the recombination of electrons with ions, the formation of molecular hydrogen from atomic hydrogen, and its destruction via photodissociation by ultraviolet radiation. Additionally, we account for the production of ionized gas, metals, and dust by supernovae, the formation and destruction of dust from and into metals, and the formation of stars from molecular gas.
 
 We characterize each phase by its mass fraction with respect to the total mass of the cell,
 
@@ -144,7 +144,7 @@ begin
 		% Colors for a dark background, one per physical process
 		% (lighter versions of the colorblind-safe palette of Okabe & Ito 2008)
 		\definecolor{c_rec}{HTML}{E58FC9}   % Recombination
-		\definecolor{c_ion}{HTML}{56B4E9}   % Photoionization
+		\definecolor{c_ion}{HTML}{56B4E9}   % Photoionisation
 		\definecolor{c_cond}{HTML}{E69F00}  % Condensation
 		\definecolor{c_diss}{HTML}{3DD6A3}  % Photodissociation
 		\definecolor{c_sf}{HTML}{FF7B72}    % Star formation
@@ -191,7 +191,7 @@ TikzPictures.TikzPicture(
 
 		% Processes, one arrow per direction
 		\draw[flow, c_rec]  (ion) to[bend left=30] node[above] {recombination} (atom);
-		\draw[flow, c_ion]  (atom) to[bend left=30] node[below] {photoionization} (ion);
+		\draw[flow, c_ion]  (atom) to[bend left=30] node[below] {photoionisation} (ion);
 		\draw[flow, c_cond] (atom) to[bend left=30] node[above] {condensation} (molecule);
 		\draw[flow, c_diss] (molecule) to[bend left=30] node[below] {photodissociation} (atom);
 		\draw[flow, c_sf]   (molecule) to[bend left=25] node[below right] {star formation} (stars);
@@ -307,10 +307,10 @@ md"""
 Below is a list of physical constants that appear explicitly in the equations
 
 *  $\eta_\mathrm{diss}^*$: Rate of molecular gas dissociation by stellar radiation per unit mass of newly formed stars.
-*  $\eta_\mathrm{ion}^*$: Rate of atomic gas ionization by stellar radiation per unit mass of newly formed stars.
+*  $\eta_\mathrm{ion}^*$: Rate of atomic gas ionisation by stellar radiation per unit mass of newly formed stars.
 *  $R$: Fraction of a stellar population’s mass that is returned to the ISM as ionized gas, metals, and dust.
 *  $Z_\mathrm{SN}$: Fraction of the returned mass that consists of metals.
-*  $\Gamma_\mathrm{UVB}$: Photoionization rate due to the ultraviolet background (UVB).
+*  $\Gamma_\mathrm{UVB}$: Photoionisation rate due to the ultraviolet background (UVB).
 *  $\Gamma_\mathrm{LWB}$: Photodissociation rate due to the Lyman-Werner background (LWB).
 
 In contrast, the parameters $C_\mathrm{star}$, $C_\mathrm{rec}$, $C_\mathrm{cond}$, $C_\mathrm{acc,Si}$, $C_\mathrm{acc,C}$, $C_\mathrm{sd}$, $C_\mathrm{sh2}$, $C_\mathrm{lsh}$, $C_\mathrm{\tau ion}$, $C_\mathrm{\tau diss}$, and $C_\mathrm{dd}$ do not have physical meaning; they are included solely for convenience.
@@ -536,12 +536,12 @@ This time scale has two limitations, which we correct as follows.
 First, the condensation rate goes to $0$ as $f_d \to 0$, so $\tau_\mathrm{cond}$ diverges. This results from the oversimplified assumption that molecular hydrogen forms exclusively on dust grains. To address it, we follow [Glover2007a](https://doi.org/10.1086/519445), who modify the metallicity dependence as $Z \rightarrow Z + Z_\mathrm{eff}$, with $Z_\mathrm{eff} = 10^{-3} \, Z_\odot$. As our rate depends on the dust instead of the metallicity, we use the equivalent floor $f_d \rightarrow f_d + f_d^\mathrm{eff}$, with
 
 $\begin{equation}
-    f_d^\mathrm{eff} = 10^{-3} \, X \, \mathcal{D}_\mathrm{ref} \, ,
+    f_d^\mathrm{eff} = 10^{-3} \, X_\mathrm{H} \, \mathcal{D}_\mathrm{ref} \, ,
 \end{equation}$
 
-i.e. $10^{-3}$ of the Milky Way dust-to-gas mass ratio. The hydrogen mass fraction, $X = 0.76$, converts $\mathcal{D}_\mathrm{ref}$, which is a mass of dust per unit mass of hydrogen, into a mass of dust per unit mass of gas, the same normalization as $f_d$. This correction both eliminates the divergence and accounts for the formation of molecular hydrogen in environments with very low dust content.
+i.e. $10^{-3}$ of the Milky Way dust-to-gas mass ratio. The hydrogen mass fraction, $X_\mathrm{H} = 0.76$, converts $\mathcal{D}_\mathrm{ref}$, which is a mass of dust per unit mass of hydrogen, into a mass of dust per unit mass of gas, the same normalization as $f_d$. This correction both eliminates the divergence and accounts for the formation of molecular hydrogen in environments with very low dust content.
 
-Second, the rate is proportional to $n_a \, n_d$, i.e. to the square of the gas density, so computing it with the mean density of the cell underestimates it when the gas is clumpy on scales below the resolution. Following [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x), we account for these unresolved density fluctuations with a clumping factor, $C_\rho = \langle \rho^2 \rangle / \langle \rho \rangle^2$, which multiplies the rate (for a detailed justification see Section 3.3 of [Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x)). The clumping factor is also used for the recombination of ionized gas during the epoch of reionization. In our model we apply it to the processes that happen in the cold, dense gas: the condensation rate, the dust accretion rate (see the section Dust accretion), and the free-fall time of star formation (see the section Star formation). We do not apply it to recombination, as the ionized gas of a star-forming cell is the diffuse gas between the clumps, nor to the columns of the shielding factors, which we keep evaluated at the mean density of the cell (see the section Shielding length).
+Second, the rate is proportional to $n_a \, n_d$, i.e. to the square of the gas density, so computing it with the mean density of the cell underestimates it when the gas is clumpy on scales below the resolution. Following [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x), we account for these unresolved density fluctuations with a clumping factor, $C_\rho = \langle \rho^2 \rangle / \langle \rho \rangle^2$, which multiplies the rate (for a detailed justification see Section 3.3 of [Micic2012](https://doi.org/10.1111/j.1365-2966.2012.20477.x)). The clumping factor is also used for the recombination of ionized gas during the epoch of reionisation. In our model we apply it to the processes that happen in the cold, dense gas: the condensation rate, the dust accretion rate (see the section Dust accretion), and the free-fall time of star formation (see the section Star formation). We do not apply it to recombination, as the ionized gas of a star-forming cell is the diffuse gas between the clumps, nor to the columns of the shielding factors, which we keep evaluated at the mean density of the cell (see the section Shielding length).
 
 The values used in the literature range between $1$ and $100$:
 
@@ -697,7 +697,7 @@ end;
 # ╠═╡ skip_as_script = true
 #=╠═╡
 md"""
-## Photodissociation and photoionization
+## Photodissociation and photoionisation
 
 We define the dissociated mass rate per unit of created stellar mass as
 
@@ -718,9 +718,9 @@ $\begin{align}
     \dot{M}_\mathrm{ion} &= c_\mathrm{ion} \, \left(1 - e^{-\tau_\mathrm{ion}}\right) \, \dot{N}_\mathrm{ion} \, ,
 \end{align}$
 
-where $\dot{N}_\mathrm{diss}$ is the number of photodissociating photons produced per unit time (in the Lyman-Werner band, $911.6 \, \mathrm{Å}$ to $1107 \, \mathrm{Å}$), $\dot{N}_\mathrm{ion}$ is the number of ionizing photons produced per unit time (between $0$ and $911.6 \, \mathrm{Å}$), $c_\mathrm{diss}$ and $c_\mathrm{ion}$ are mass conversion factors per photon, and $\tau_\mathrm{diss}$ and $\tau_\mathrm{ion}$ are the optical depths for dissociating and ionizing radiation, respectively.
+where $\dot{N}_\mathrm{diss}$ is the number of photodissociating photons produced per unit time (in the Lyman-Werner band, $911.6 \, \mathrm{Å}$ to $1107 \, \mathrm{Å}$), $\dot{N}_\mathrm{ion}$ is the number of ionising photons produced per unit time (between $0$ and $911.6 \, \mathrm{Å}$), $c_\mathrm{diss}$ and $c_\mathrm{ion}$ are mass conversion factors per photon, and $\tau_\mathrm{diss}$ and $\tau_\mathrm{ion}$ are the optical depths for dissociating and ionising radiation, respectively.
 
-The exponential attenuation terms, $1 - e^{-\tau}$, represent the probability that a photon is absorbed in the cell and thus can contribute to a dissociation or ionization event. In an optically thick regime, nearly all photons interact, whereas in an optically thin medium, most photons escape without interaction.
+The exponential attenuation terms, $1 - e^{-\tau}$, represent the probability that a photon is absorbed in the cell and thus can contribute to a dissociation or ionisation event. In an optically thick regime, nearly all photons interact, whereas in an optically thin medium, most photons escape without interaction.
 
 The optical depth $\tau$ depends on the number density of the absorbing species ($n$), the interaction cross-section ($\sigma$), and the characteristic path length through the gas cell ($l_c$)
 
@@ -728,13 +728,13 @@ $\begin{equation}
     \tau = n \, \sigma \, l_c \, .
 \end{equation}$
 
-Then, the optical depth for ionizing photons is given by
+Then, the optical depth for ionising photons is given by
 
 $\begin{equation}
     \tau_\mathrm{ion} = \left(\frac{f_a \, \rho_\mathrm{cell}}{m_\mathrm{p}}\right) \sigma_\mathrm{ion} \, l_c \, ,
 \end{equation}$
 
-where $\sigma_\mathrm{ion}$ is the hydrogen photoionization cross-section at the Lyman limit, given by (Table 2 of [Hirashita2002](https://doi.org/10.1046/j.1365-8711.2002.05968.x))
+where $\sigma_\mathrm{ion}$ is the hydrogen photoionisation cross-section at the Lyman limit, given by (Table 2 of [Hirashita2002](https://doi.org/10.1046/j.1365-8711.2002.05968.x))
 
 $\begin{equation}
     \sigma_\mathrm{ion} = 6.3 \times 10^{-18} \, \mathrm{cm^2} \, .
@@ -786,7 +786,7 @@ $\begin{align}
     c_\mathrm{ion} &= 1.0 \, m_\mathrm{p} \, .
 \end{align}$
 
-These reflect the mass affected per photodissociation or ionization event.
+These reflect the mass affected per photodissociation or ionisation event.
 """
   ╠═╡ =#
 
@@ -961,7 +961,7 @@ begin
 	# Lyman-Werner band
     const λ_diss = (911.6u"Å", 1107.0u"Å")
 
-	# Wavelength range for the photoionization of hydrogen atoms
+	# Wavelength range for the photoionisation of hydrogen atoms
     const λ_ion = (0.0u"Å", 911.6u"Å")
 
 	# Computed magnitudes table
@@ -1092,7 +1092,7 @@ begin
 	#       :Z       -> Stellar metallicity
 	#       :log_age -> Stellar age as log(age [yr])
 	#       :Q_diss  -> Number of dissociating photons per unit time
-	#       :Q_ion   -> Number of ionizing photons per unit time
+	#       :Q_ion   -> Number of ionising photons per unit time
 	#################################################################################
 	function compute_Q(luminosity_table::LuminosityTable, imf::String)::DataFrame
 
@@ -1122,7 +1122,7 @@ begin
 			# Stellar age as log(age [yr])
 			log_age[i] = parse(Float64, m.captures[3])
 
-			# Number of dissociating and ionizing photons per unit time
+			# Number of dissociating and ionising photons per unit time
 			Q_diss[i], Q_ion[i] = integrate_SED(file, luminosity_table)
 
 	    end
@@ -1251,9 +1251,9 @@ end
 md"""
 ### Shielding
 
-Not all the photons discussed in the previous section reach atoms or molecules, due to attenuation by dust and molecular gas. This shielding reduces the effective photodissociation and photoionization rates.
+Not all the photons discussed in the previous section reach atoms or molecules, due to attenuation by dust and molecular gas. This shielding reduces the effective photodissociation and photoionisation rates.
 
-Following [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) (eqs. 2a and 2b) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x) (eqs. 1 and 2), the transmitted fractions of the ionizing and dissociating fluxes are
+Following [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) (eqs. 2a and 2b) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x) (eqs. 1 and 2), the transmitted fractions of the ionising and dissociating fluxes are
 
 $\begin{align}
     e_\mathrm{ion} &= S_d \, , \\
@@ -1341,23 +1341,23 @@ md"""
 The molecular shielding factor is given by eq. 9 of [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x) as
 
 $\begin{equation}
-    S_{\mathrm{H}_2} = \frac{1 - \omega_{\mathrm{H}_2}}{(1 + x)^2} + \frac{\omega_{\mathrm{H}_2}}{(1 + x)^{1/2}} \, \exp(-0.00085 \, (1 + x)^{1/2}) \, ,
+    S_{\mathrm{H}_2} = \frac{1 - \omega_{\mathrm{H}_2}}{(1 + x_\mathrm{H_2})^2} + \frac{\omega_{\mathrm{H}_2}}{(1 + x_\mathrm{H_2})^{1/2}} \, \exp(-0.00085 \, (1 + x_\mathrm{H_2})^{1/2}) \, ,
 \end{equation}$
 
-where $\omega_{\mathrm{H}_2} = 0.2$ and $x = N_{\mathrm{H}_2} \, / \, 5 \times 10^{14} \, \mathrm{cm^{-2}}$.
+where $\omega_{\mathrm{H}_2} = 0.2$ and $x_\mathrm{H_2} = N_{\mathrm{H}_2} \, / \, 5 \times 10^{14} \, \mathrm{cm^{-2}}$.
 
 Notice that in eq. 37 of [Draine1996](https://doi.org/10.1086/177689) and eq. 32 of [Glover2007b](https://doi.org/10.1086/512238) the first term is
 
 $\begin{equation}
-    \frac{1 - \omega_{\mathrm{H}_2}}{(1 + x / b_5)^2} \, ,
+    \frac{1 - \omega_{\mathrm{H}_2}}{(1 + x_\mathrm{H_2} / b_5)^2} \, ,
 \end{equation}$
 
 where $b_5 = b / 10^5 \, \mathrm{cm \, s^{-1}}$ and $b$ is the Doppler broadening parameter. It is implicit in [Gnedin2009](https://doi.org/10.1088/0004-637X/697/1/55) and [Christensen2012](https://doi.org/10.1111/j.1365-2966.2012.21628.x) that they assumed $b = 10^5 \, \mathrm{cm \, s^{-1}}$. We will do the same.
 
-We can rewrite $x$ as
+We can rewrite $x_\mathrm{H_2}$ as
 
 $\begin{equation}
-    x = \frac{f_m \, \rho_\mathrm{cell} \, L_\mathrm{sh}}{2 \, m_\mathrm{p} \, x_\mathrm{nf}} = C_\mathrm{sh2} \, f_m \, \rho_\mathrm{cell} \, L_\mathrm{sh} \, ,
+    x_\mathrm{H_2} = \frac{f_m \, \rho_\mathrm{cell} \, L_\mathrm{sh}}{2 \, m_\mathrm{p} \, x_\mathrm{nf}} = C_\mathrm{sh2} \, f_m \, \rho_\mathrm{cell} \, L_\mathrm{sh} \, ,
 \end{equation}$
 
 where $x_\mathrm{nf} = 5 \times 10^{14} \, \mathrm{cm^{-2}}$ and
@@ -1431,7 +1431,7 @@ i.e. $L_\mathrm{sh} = 89.5 \, \mathrm{pc}$ for $\rho_\mathrm{cell} = 1 \, m_\mat
 
 With a constant sound speed the column densities scale as $N \propto \rho_\mathrm{cell}^{1/2}$, close to the scaling $N \propto n_\mathrm{H}^{0.42}$ that [Safranek-Shrader2017](https://doi.org/10.1093/mnras/stw2647) find with ray tracing (their eq. 29).
 
-The optical depths $\tau_\mathrm{ion}$ and $\tau_\mathrm{diss}$ used for $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$ (see the section Photodissociation and photoionization) answer a different question than the shielding factors. They set the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, $1 - e^{-\tau}$. As the cell is the control volume of our equations, the relevant path length is set by its geometry, so for these optical depths we keep the cell size $l_c = 2 \, (3 \, V_\mathrm{cell} / 4 \pi)^{1/3}$ as the length scale. The figure below illustrates the difference between the two lengths.
+The optical depths $\tau_\mathrm{ion}$ and $\tau_\mathrm{diss}$ used for $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$ (see the section Photodissociation and photoionisation) answer a different question than the shielding factors. They set the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, $1 - e^{-\tau}$. As the cell is the control volume of our equations, the relevant path length is set by its geometry, so for these optical depths we keep the cell size $l_c = 2 \, (3 \, V_\mathrm{cell} / 4 \pi)^{1/3}$ as the length scale. The figure below illustrates the difference between the two lengths.
 """
   ╠═╡ =#
 
@@ -1477,7 +1477,7 @@ TikzPictures.TikzPicture(
 		    % Shielding length
 		    \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}] (-2.6, -1.45) -- node[below] {$L_\mathrm{sh}$} (1.0, -1.45);
 		    \node at (-0.8, 1.4) {dust and $\mathrm{H}_2$};
-		    \node[align=center] at (-0.8, 3.05) {Radiation transmitted to the gas:\\$S_d$ (ionizing) and $S_d \, S_{\mathrm{H}_2}$ (dissociating)};
+		    \node[align=center] at (-0.8, 3.05) {Radiation transmitted to the gas:\\$S_d$ (ionising) and $S_d \, S_{\mathrm{H}_2}$ (dissociating)};
 		\end{scope}
 	""",
 	options=raw"color=white, font=\small",
@@ -1492,7 +1492,7 @@ TikzPictures.TikzPicture(
 # ╠═╡ skip_as_script = true
 #=╠═╡
 md"""
-On the left, the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, which sets $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$, is computed with the cell size, $l_c$. On the right, the attenuation of the radiation (from the stars and from the backgrounds) by the dust and the molecular gas that surround the cold gas, which sets $S_d$ and $S_{\mathrm{H}_2}$, is computed with the shielding length, $L_\mathrm{sh}$. The arrows are the ionizing and dissociating photons, with the colors of photoionization and photodissociation in the overview diagrams. The diagrams are not to scale.
+On the left, the fraction of the photons emitted by the stars formed in the cell that is absorbed before leaving it, which sets $\eta_\mathrm{ion}^*$ and $\eta_\mathrm{diss}^*$, is computed with the cell size, $l_c$. On the right, the attenuation of the radiation (from the stars and from the backgrounds) by the dust and the molecular gas that surround the cold gas, which sets $S_d$ and $S_{\mathrm{H}_2}$, is computed with the shielding length, $L_\mathrm{sh}$. The arrows are the ionising and dissociating photons, with the colors of photoionisation and photodissociation in the overview diagrams. The diagrams are not to scale.
 """
   ╠═╡ =#
 
@@ -1533,8 +1533,8 @@ end;
 let
 	xfm(ρc) = c_sh2 * L_sh(ρc) * ρc
 
-	println("x(1 mp cm^-3) / fm = $(round(xfm(1.0); sigdigits=2))")
-	println("x(1 mp cm^-3, fm=1e-4) = $(round(xfm(1.0) * 1.0e-4; sigdigits=2))")
+	println("x_H2(1 mp cm^-3) / fm = $(round(xfm(1.0); sigdigits=2))")
+	println("x_H2(1 mp cm^-3, fm=1e-4) = $(round(xfm(1.0) * 1.0e-4; sigdigits=2))")
 	println()
 
 	xp1     = xfm(1.0) * 1.0e-4 + 1.0
@@ -1560,11 +1560,11 @@ println("Lsh(ρ=1 mp cm^-3) = $(round(u"pc", L_sh(1.0) * u"cm"; sigdigits=3))")
 # ╠═╡ skip_as_script = true
 #=╠═╡
 md"""
-### UVB Photoionization
+### UVB Photoionisation
 
-We account for the ionizing effect of the metagalactic ultraviolet background (UVB) using the ionization rates provided in Table 3 of [Haardt2012](https://doi.org/10.1088/0004-637X/746/2/125).
+We account for the ionising effect of the metagalactic ultraviolet background (UVB) using the ionisation rates provided in Table 3 of [Haardt2012](https://doi.org/10.1088/0004-637X/746/2/125).
 
-These rates correspond to the optically thin limit, as discussed in Section 9.1 of [Haardt2012](https://doi.org/10.1088/0004-637X/746/2/125). To incorporate attenuation due to dust, we apply the dust shielding factor $S_d$. Additionally, since the tabulated photoionization rates $\Gamma_i$ are defined per atom of the species being ionized (see their eq. 18), i.e. per neutral hydrogen atom for hydrogen, the effective rate must be scaled by the atomic hydrogen fraction $f_a$.
+These rates correspond to the optically thin limit, as discussed in Section 9.1 of [Haardt2012](https://doi.org/10.1088/0004-637X/746/2/125). To incorporate attenuation due to dust, we apply the dust shielding factor $S_d$. Additionally, since the tabulated photoionisation rates $\Gamma_i$ are defined per atom of the species being ionized (see their eq. 18), i.e. per neutral hydrogen atom for hydrogen, the effective rate must be scaled by the atomic hydrogen fraction $f_a$.
 
 The resulting contribution to the time evolution of the atomic hydrogen fraction is
 
@@ -2014,32 +2014,32 @@ The swept-up mass, $M_s(100)$, can be obtained from the Taylor-von Neumann-Sedov
 The radius of a blast wave with energy $E$ is
 
 $\begin{equation}
-	R(t) = \xi \left(\frac{E \, t^2}{\rho}\right)^{\!1/5} \, ,
+	R_\mathrm{ST}(t) = \xi_\mathrm{ST} \left(\frac{E \, t^2}{\rho}\right)^{\!1/5} \, ,
 \end{equation}$
-where $\xi \simeq 1.15167$ is a dimensionless similarity constant and $\rho$ is the mean density of the medium.
+where $\xi_\mathrm{ST} \simeq 1.15167$ is a dimensionless similarity constant and $\rho$ is the mean density of the medium.
 
 So the shock velocity is
 
 $\begin{equation}
-	v_s = \frac{dR}{dt} = \frac{2}{5} \, \xi \left(\frac{E}{\rho}\right)^{\!1/5} t^{-3/5} \, .
+	v_s = \frac{dR_\mathrm{ST}}{dt} = \frac{2}{5} \, \xi_\mathrm{ST} \left(\frac{E}{\rho}\right)^{\!1/5} t^{-3/5} \, .
 \end{equation}$
 
-Solving for $t$ and replacing in $R(t)$ gives
+Solving for $t$ and replacing in $R_\mathrm{ST}(t)$ gives
 
 $\begin{equation}
-	R = \xi^{5/3} \left(\frac{2}{5}\right)^{\!2/3} \left(\frac{E}{\rho}\right)^{\!1/3} v_s^{-2/3} \, .
+	R_\mathrm{ST} = \xi_\mathrm{ST}^{5/3} \left(\frac{2}{5}\right)^{\!2/3} \left(\frac{E}{\rho}\right)^{\!1/3} v_s^{-2/3} \, .
 \end{equation}$
 
 The swept-up mass is
 
 $\begin{equation}
-	M_s = \frac{4\pi}{3} \, \rho \, R^3 \, ,
+	M_s = \frac{4\pi}{3} \, \rho \, R_\mathrm{ST}^3 \, ,
 \end{equation}$
 
-so replacing in $R^3$ gives
+so replacing in $R_\mathrm{ST}^3$ gives
 
 $\begin{equation}
-	M_s = \frac{4\pi}{3} \, \xi^{5} \, \frac{4}{25} \, \frac{E}{v_s^2} \, .
+	M_s = \frac{4\pi}{3} \, \xi_\mathrm{ST}^{5} \, \frac{4}{25} \, \frac{E}{v_s^2} \, .
 \end{equation}$
 
 Using $E = 1.09 \times 10^{51} \, \mathrm{erg}$ (Table 2 in [McKinnon2016](https://doi.org/10.1093/mnras/stw253)) and the fiducial velocity $v_s = 100 \, \mathrm{km \, s^{-1}}$ we get
@@ -2052,7 +2052,7 @@ i.e. $6829 \, \mathrm{M_\odot}$ per $10^{51} \, \mathrm{erg}$, which reproduces 
 $\begin{equation}
 	M_s(100) = E / (\sigma \, v_s^2) = 6800 \, \mathrm{M_\odot} \, (E / 10^{51} \, \mathrm{erg}) \, ,
 \end{equation}$
-where $\sigma = 75 / (16 \pi \, \xi^5) \simeq 0.736$ is the dimensionless constant that collects the numerical factors of the Sedov solution above (not to be confused with the cross sections $\sigma$ used elsewhere in this notebook),
+where $\sigma = 75 / (16 \pi \, \xi_\mathrm{ST}^5) \simeq 0.736$ is the dimensionless constant that collects the numerical factors of the Sedov solution above (not to be confused with the cross sections $\sigma$ used elsewhere in this notebook),
 
 of [McKee1989](https://doi.org/10.1017/S0074180900125434) (eq. 6), used in [McKinnon2016](https://doi.org/10.1093/mnras/stw253) (eq. 8), [Hirashita2019](https://doi.org/10.1093/mnras/sty2838), and [Granato2021](https://doi.org/10.1093/mnras/stab362).
 
@@ -2091,7 +2091,7 @@ begin
 
 	# Sedov-Taylor dimensionless similarity constant
 	# for an adiabatic index of γ = 5/3
-	const ξ_SNII = 1.15167
+	const ξ_ST = 1.15167
 
 	# SNII energy
 	const E_SNII = 1.09e51u"erg"
@@ -2103,7 +2103,7 @@ begin
 	const C_SNII = (4.0/3.0) * π * (4.0 / 25.0)
 
 	# Swept-up mass
-	const Ms = C_SNII * ξ_SNII^5 * E_SNII * vs^-2
+	const Ms = C_SNII * ξ_ST^5 * E_SNII * vs^-2
 
 	# Efficiency with which grains are destroyed in SN shocks
 	# Value at a shock velocity of 100 km/s in McKee (1989), as used in Aoyama2017, Hirashita2019, and Granato2021
@@ -3001,10 +3001,10 @@ function system!(dydt, ic, parameters, t)
 	##################################################################
 	#
 	# ρ_cell: Total cell density           [mp * cm^(-3)]
-	# ΓUVB:   UVB photoionization rate     [Myr^(-1)]
+	# ΓUVB:   UVB photoionisation rate     [Myr^(-1)]
 	# ΓLWB:   LWB photodissociation rate   [Myr^(-1)]
 	# η_diss: Photodissociation efficiency [dimensionless]
-	# η_ion:  Photoionization efficiency   [dimensionless]
+	# η_ion:  Photoionisation efficiency   [dimensionless]
 	# R:      Mass recycling fraction      [dimensionless]
 	# Zsn:    Metals recycling fraction    [dimensionless]
 	# h:      Cell size                    [cm]
@@ -3055,7 +3055,7 @@ function system!(dydt, ic, parameters, t)
 	e_diss = sd * sh2
 
 	#################
-	# Net ionization
+	# Net ionisation
     #################
 
 	# Recombination [Myr^(-1)]
@@ -3064,14 +3064,14 @@ function system!(dydt, ic, parameters, t)
 	# Ionization optical depth
 	τ_ion = c_τion * fa * ρ_cell * h
 
-	# Stellar ionization [Myr^(-1)]
+	# Stellar ionisation [Myr^(-1)]
 	ion_prob = -expm1(-τ_ion)
 	s_ion    = sd * η_ion * ion_prob * ψs
 
-	# UVB photoionization [Myr^(-1)]
+	# UVB photoionisation [Myr^(-1)]
 	uvb = sd * ΓUVB * fa
 
-	net_ionization = uvb + s_ion - recomb
+	net_ionisation = uvb + s_ion - recomb
 
 	#########################
 	# Stellar gas production
@@ -3123,8 +3123,8 @@ function system!(dydt, ic, parameters, t)
     # ODE system
 	##################################################################
 
-	dydt[1] = net_ionization + s_gas_production
-    dydt[2] = net_dissociation - net_ionization
+	dydt[1] = net_ionisation + s_gas_production
+    dydt[2] = net_dissociation - net_ionisation
     dydt[3] = -net_dissociation - ψs
     dydt[4] = fma(R, -ψs, ψs)
 	dydt[5] = fma(Zsn, R_ψs, -net_dust_growth)
@@ -3460,6 +3460,105 @@ TikzPictures.TikzPicture(
 		}
 	""",
 )
+  ╠═╡ =#
+
+# ╔═╡ 1f33e4c5-3ec3-4f96-98ff-744171dde652
+# ╠═╡ skip_as_script = true
+#=╠═╡
+md"""
+## Snapshot analysis
+
+This section describes how we measure the masses of the gas components from a snapshot of a simulation with the model of this notebook. In a given snapshot, and for every gas cell, $\texttt{AREPO}$ gives the mass budget through its total mass $M_\mathrm{cell}$, its total metal mass fraction $Z$ (gas-phase metals plus dust, as the dust is a partition of the metals that only exists in the model), and the abundance of neutral hydrogen of its cooling model, $x_n = n_\mathrm{HI} / n_\mathrm{H}$. For every cell that has been in the model, the snapshot also holds the quantities stored in its last integration, namely the scale factor at its start, $a'$ ($\texttt{PARA}$), its duration, $\Delta t'$ ($\texttt{ODIT}$), the cell density, $\rho'$ ($\texttt{RHOC}$), the photodissociation rate of the LWB, $\Gamma_\mathrm{LWB}'$ ($\texttt{PARL}$), and the fractions at its end, $f_i'$, $f_a'$, $f_m'$, $f_s'$, $f_Z'$, and $f_d'$ ($\texttt{FRAC}$). We take the budget of each cell from $\texttt{AREPO}$, and its partition into phases and dust from the model, following the same rules that the model applies to the cell. In this way, the measured masses satisfy
+
+$\begin{equation}
+	M_\mathrm{cell} = M_\mathrm{HII} + M_\mathrm{HI} + M_{\mathrm{H}_2} + M_Z + M_\mathrm{dust}
+\end{equation}$
+
+in every cell.
+
+### Classification of the cells
+
+Every gas cell falls in one of three cases, decided with the stored scale factor of its last integration ($a'$) and the scale factor of the snapshot ($a_\mathrm{snap}$):
+
+| Case | Definition | Meaning |
+|:----:|:-----------|:--------|
+| SF | $a' = a_\mathrm{snap}$ | Star-forming, integrated at the time of the snapshot |
+| PSF | $a' < a_\mathrm{snap}$ | Has been in the model, but is not star-forming now |
+| NSF | $a'$ undefined ($\mathrm{NaN}$) | Has never been in the model |
+
+Case SF (star forming) holds exactly the cells that are star-forming at the time of the snapshot. $\texttt{AREPO}$ writes a snapshot at a time when every cell is active, and computes the star formation of all of them at that same time. So every star-forming cell enters the model at the time of the snapshot, and the model stores the scale factor of that moment as $a'$, the same value that is written in the header of the snapshot as $a_\mathrm{snap}$. A cell that is called more than once in the same step is only integrated the first time, so its $a'$ does not change.
+
+### Partition
+
+For every cell, the dust and the gas-phase metals are
+
+$\begin{align}
+	M_\mathrm{dust} &= \delta \, Z \, M_\mathrm{cell} \, , \\
+	M_Z &= (1 - \delta) \, Z \, M_\mathrm{cell} \, ,
+\end{align}$
+
+and each gas phase $X \in \{\mathrm{HII}, \mathrm{HI}, \mathrm{H}_2\}$ is
+
+$\begin{equation}
+	M_X = p_X \, (1 - Z) \, M_\mathrm{cell} \, , \qquad p_\mathrm{HII} + p_\mathrm{HI} + p_{\mathrm{H}_2} = 1 \, ,
+\end{equation}$
+
+so the five masses add up to $M_\mathrm{cell}$ for any reasonable $p_X$ and $\delta$. 
+
+The shares $\delta$ and $p_X$ depend on the case
+
+| Case | $p_\mathrm{HII}$ | $p_\mathrm{HI}$ | $p_{\mathrm{H}_2}$ | $\delta$ |
+|:----:|:----:|:----:|:----:|:----:|
+| SF | $f_i' / f_g'$ | $f_a' / f_g'$ | $f_m' / f_g'$ | $f_d' / (f_Z' + f_d')$ |
+| PSF | $1 - x_n$ | $x_n - p_{\mathrm{H}_2}$ | $\min(s \, f_m' / f_g', x_n)$ | $f_d' / (f_Z' + f_d')$ |
+| NSF | $1 - x_n$ | $x_n$ | $0$ | $0$ |
+
+where $f_g' = f_i' + f_a' + f_m'$ is the gas fraction at the end of the last integration, and $s$ is the fraction of the stored molecular gas that survives the photodissociation by the LWB, computed as the model does when the cell enters it again (see the section Molecular gas carried between integrations),
+
+$\begin{equation}
+	s = \exp(-k_\mathrm{LW} \, t_\mathrm{gap}) \, , \qquad k_\mathrm{LW} = S_d(f_d', \rho') \, S_{\mathrm{H}_2}(f_m', \rho') \, \Gamma_\mathrm{LWB}' \, ,
+\end{equation}$
+
+with the dust and molecular shielding factors of the ODEs (see the section Shielding), and the time the cell has spent outside the model up to the snapshot
+
+$\begin{equation}
+	t_\mathrm{gap} = \max\!\left(0, \frac{\ln(a_\mathrm{snap} / a')}{H(a_\mathrm{snap})} - \Delta t'\right) \, .
+\end{equation}$
+
+The time elapsed since the start of the last integration follows from $\mathrm{d}t = \mathrm{d}a / (a \, H)$,
+
+$\begin{equation}
+	t_\mathrm{el} = \int_{a'}^{a_\mathrm{snap}} \frac{\mathrm{d}a}{a \, H(a)} = \int_{\ln a'}^{\ln a_\mathrm{snap}} \frac{\mathrm{d} \ln a}{H(a)} \simeq \frac{\ln(a_\mathrm{snap} / a')}{H(a_\mathrm{snap})} \, ,
+\end{equation}$
+
+where the last step, the one used in the code, is an approximation that takes $H$ as constant over the interval, equal to its value at the end. As $H$ decreases with time, $1 / H(a_\mathrm{snap})$ is the largest value of $1 / H$ in the interval, so the approximation overestimates $t_\mathrm{el}$, and with it $t_\mathrm{gap}$. For an elapsed time of $100 \, \mathrm{Myr}$, the error is $0.16\%$ at $z = 0$ and $5\%$ at $z = 6$. The stored $\mathrm{H}_2$ only survives gaps of a few to tens of $\mathrm{Myr}$ (see the section Molecular gas carried between integrations), so where $s$ is not negligible the error is well below these values. For gaps comparable to the Hubble time the approximation breaks down, but then $s \approx 0$ with either value of $t_\mathrm{gap}$. If $f_Z' + f_d' \leq 0$ due to numerical errors in $\texttt{AREPO}$, we set $\delta = 0$.
+
+The phase masses include helium, as the model distributes all the gas that is not metals among the gas phases (see the section Gas initial conditions).
+
+### Why each quantity is measured this way
+
+$\texttt{AREPO}$ gives the budget of every cell, and the model only its partition, through shares that are intensive quantities. The shares ($\delta$ and $p_X$) are applied to the budget of $\texttt{AREPO}$ in the same way as the model applies its stored state when a cell enters it again (see the section Initial conditions).
+
+#### SF
+
+**Metallicity.** We use the metallicity of $\texttt{AREPO}$ at the time of the snapshot, $Z$, and not $f_Z' + f_d'$. The difference between them is the metals returned during the integration by the stars formed in the model, which are not real stars. The stellar fraction $f_s$ only sets the SFR passed to $\texttt{AREPO}$, which then decides stochastically whether the cell forms a star particle (see the section Star formation rate passed to $\texttt{AREPO}$). The metals that the model returns from these stars are part of its internal bookkeeping, as they set the gas phases during the integration and close the budget of the six fractions, but they are never added to the cell in $\texttt{AREPO}$. The metals of the star particles that $\texttt{AREPO}$ does form are returned later by its own stellar evolution, following the stellar lifetimes, and only then become part of the metallicity of the cell. So $f_Z' + f_d'$ includes metals that do not exist in the simulation at the time of the snapshot, whereas $Z$ is the actual metal content of the gas. For the same reason, the model starts every integration from the current $Z$ of the cell, and not from the metals at the end of the previous one.
+
+**Dust.** From the model we only take the share of the metals in dust, $\delta = f_d' / (f_Z' + f_d')$, and apply it to $Z$, as the model does with $f_d(0) = \min(\mathrm{DZ} \, Z, f_d^\mathrm{max})$ when the cell enters it again (see the section Cells that enter the model more than once).
+
+**Gas phases.** In SF cells, the ionization state of $\texttt{AREPO}$ describes the effective equation of state of the two-phase model of [Springel2003](https://doi.org/10.1046/j.1365-8711.2003.06206.x), and not the gas phases, so the model is the only source for them. The shares $p_X = f_X' / f_g'$ distribute the gas mass of $\texttt{AREPO}$, $(1 - Z) \, M_\mathrm{cell}$, among the phases as the model predicts. Normalizing by $f_g'$ leaves out the stars of the model, whose mass is still gas in $\texttt{AREPO}$, and the metals, which are taken from $\texttt{AREPO}$.
+
+#### PSF
+
+**Ionized and atomic gas.** Outside the model, the split between ionized and neutral gas is that of the cooling model of $\texttt{AREPO}$, $x_n$, the only current information for these cells. As they are not on the effective equation of state, it describes their actual ionization state. $\texttt{AREPO}$ does not follow molecular hydrogen, so its neutral gas is atomic, except for the molecular gas that the cell keeps from the model.
+
+**Molecular gas.** The molecular gas is carried from one integration to the next (see the section Molecular gas carried between integrations), so it is part of the state of every cell that has been in the model, and not only of the cells that are star-forming at the time of the snapshot. We measure it with the rule that the model applies when the cell enters it again. That is the molecular share of the hydrogen gas at the end of the last integration, decayed by the photodissociation of the LWB, the only sink of $\mathrm{H}_2$ in the model that does not need local star formation, during the time spent outside the model. Setting $p_{\mathrm{H}_2} = 0$ would discard molecular gas that the model still holds, and with which the cell would start if it entered the model again. It would also make the measured molecular gas of a cell jump every time it crosses the star formation criteria. The cap at $x_n$ keeps the molecular gas within the neutral gas of $\texttt{AREPO}$.
+
+**Dust.** The dust is not reset either. Its only sink in the model, the destruction by SN shocks, needs local star formation, and its time scales are much longer than that of the photodissociation of $\mathrm{H}_2$ (see the section Cells that enter the model more than once), so the model carries the dust-to-metal ratio without decay, and we use that of the last integration. Applied to the current $Z$, it accounts for the enrichment and mixing of the cell since it left the model, as when the cell enters it again. As the model does not include the processing of dust outside star-forming cells (e.g. thermal sputtering in hot gas), the dust of the PSF cells that have been heated is an upper limit.
+
+#### NSF
+
+The split between ionized and atomic gas is that of $\texttt{AREPO}$, as for the PSF cells. These cells have never reached the star-forming regime, where the model forms the molecular gas and sets the dust, so they have neither. The model applies the dust initial condition of [Hirashita2012](https://doi.org/10.1111/j.1365-2966.2012.20702.x) only to gas that enters it, so we do not use it for these cells, and their dust is a lower limit.
+"""
   ╠═╡ =#
 
 # ╔═╡ 24920a1b-355c-43e1-aff2-028e6f25584c
@@ -3863,66 +3962,6 @@ Finally, the ratio between the fastest and the slowest non-zero eigenvalues is $
 """
   ╠═╡ =#
 
-# ╔═╡ 1f33e4c5-3ec3-4f96-98ff-744171dde652
-# ╠═╡ skip_as_script = true
-#=╠═╡
-md"""
-## Snapshot analysis
-
-In a given snapshot, and for every gas cell, $\texttt{AREPO}$ gives the mass budget through its total mass $M_\mathrm{cell}$, its total metal mass fraction $Z$ (gas-phase metals plus dust, as the dust is a partition of the metals that only exists in the model), and the abundance of neutral hydrogen of its cooling model, $x_n = n_\mathrm{HI} / n_\mathrm{H}$. For every cell that has been in the model, the snapshot also holds the quantities stored in its last integration: the scale factor at the start of the integration, $a'$, its duration, $\Delta t'$, the parameters of the ODEs, and the fractions at the end, $f_i'$, $f_a'$, $f_m'$, $f_s'$, $f_Z'$, and $f_d'$. To measure the gas components of a simulation, we take the budget of each cell from $\texttt{AREPO}$, and its partition into phases and dust from the model, but only where the model holds current information, so that the measured masses satisfy
-
-$\begin{equation}
-	M_\mathrm{cell} = M_\mathrm{HII} + M_\mathrm{HI} + M_{\mathrm{H}_2} + M_Z + M_\mathrm{dust} \, .
-\end{equation}$
-
-### Classification of the cells
-
-Every gas cell falls in one of three cases, decided with the stored scale factor of its last integration ($a'$) and the scale factor of the snapshot ($a_\mathrm{snap}$):
-
-| Case | Definition | Meaning |
-|:----:|:-----------|:--------|
-| SF | $a' = a_\mathrm{snap}$ | Star-forming, integrated at the time of the snapshot |
-| PSF | $a' < a_\mathrm{snap}$ | Has been in the model, but is not star-forming now |
-| NSF | $a'$ undefined ($\mathrm{NaN}$) | Has never been in the model |
-
-Case SF (star forming) is exactly the set of star-forming cells because of how $\texttt{AREPO}$ writes the snapshots. They are only written at top-level synchronization points, where every cell is active, and the star formation of the active cells is computed at the end of the previous step, at the same time as the snapshot is written. So every star-forming cell has just been integrated with $a' = a_\mathrm{snap}$. As $a'$ and $a_\mathrm{snap}$ are the same number, the comparison has to be exact, at the precision in which $a'$ is written in the snapshot. PSF means "previously star forming" and NSF means "never star forming".
-
-### Partition
-
-For every cell, the dust and the gas-phase metals are
-
-$\begin{align}
-	M_\mathrm{dust} &= \delta \, Z \, M \, , \\
-	M_Z &= (1 - \delta) \, Z \, M \, ,
-\end{align}$
-
-and each gas phase $X \in \{\mathrm{HII}, \mathrm{HI}, \mathrm{H}_2\}$ is
-
-$\begin{equation}
-	M_X = p_X \, (1 - Z) \, M \, , \qquad p_\mathrm{HII} + p_\mathrm{HI} + p_{\mathrm{H}_2} = 1 \, ,
-\end{equation}$
-
-with $\delta$ and $p_X$ given by
-
-| Case | $p_\mathrm{HII}$ | $p_\mathrm{HI}$ | $p_{\mathrm{H}_2}$ | $\delta$ |
-|:----:|:----:|:----:|:----:|:----:|
-| SF | $f_i' / f_g'$ | $f_a' / f_g'$ | $f_m' / f_g'$ | $f_d' / (f_Z' + f_d')$ |
-| PSF | $1 - x_n$ | $x_n$ | $0$ | $f_d' / (f_Z' + f_d')$ |
-| NSF | $1 - x_n$ | $x_n$ | $0$ | $0$ |
-
-where $f_g' = f_i' + f_a' + f_m'$ is the gas fraction at the end of the last integration. The phase masses include helium as mentioned before.
-
-The model provides ratios, which are applied to the budget given by $\texttt{AREPO}$. Some notes on this methodology:
-
-* The metallicity is the one of $\texttt{AREPO}$ at the time of the snapshot, and not $f_Z' + f_d'$, which includes the metals returned by the stars formed during the integration.
-* Dividing by $f_g'$ removes the stars formed during the integration ($f_s'$), as their mass is still part of the gas cell in $\texttt{AREPO}$ (real star particles are formed stochastically, see the section Star formation rate passed to $\texttt{AREPO}$).
-* In case SF, the shares are the ones at the end of the integration that started at the time of the snapshot, so they are offset by at most $\Delta t'$. This is the same interval over which the SFR passed to $\texttt{AREPO}$ is defined, so the molecular mass and the SFR of a cell describe the same gas.
-* In cases PSF and NSF, the split between ionized and neutral gas is the one of the cooling model of $\texttt{AREPO}$, which is the only current information for cells outside the model.
-* The molecular gas of the model is, by definition, the molecular gas of the star-forming cells, so $p_{\mathrm{H}_2} = 0$ in case PSF. The rule of the section Molecular gas carried between integrations would give $s \, f_m' / f_g'$, but the decay underestimates the destruction of $\mathrm{H}_2$, especially in cells that left the model because they were heated by feedback.
-* The dust follows the rule of the model, it is carried without decay (see the section Cells that enter the model more than once), so case PSF keeps the dust share of its last integration. Cells that have never been in the model never reached the star-forming density, where the dust grows, so $\delta = 0$ in case NSF, a lower limit.
-"""
-  ╠═╡ =#
-
 # ╔═╡ 08e05c65-06a2-4560-92eb-b014dc7c3d70
 # ╠═╡ skip_as_script = true
 #=╠═╡
@@ -4115,7 +4154,7 @@ Interpolations = "~0.16.3"
 OrdinaryDiffEqBDF = "~2.4.15"
 PlutoUI = "~0.7.84"
 QuadGK = "~2.11.3"
-Symbolics = "~7.52.1"
+Symbolics = "~7.53.0"
 TikzPictures = "~3.5.2"
 Unitful = "~1.29.0"
 UnitfulAstro = "~1.2.2"
@@ -4127,7 +4166,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "f6f58352283f82b7937fa33d23e934f7e70b46a8"
+project_hash = "6d65ca94dc97d8b6f61281d0d227b1e15dfd5238"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -4381,10 +4420,10 @@ version = "0.5.2"
 
 [[deps.ChainRulesCore]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "030ee8cc3fefa2ce97061a469bc15154c45e93a4"
+git-tree-sha1 = "cf1bca728534acd6e1231b1e5d0886d80679003b"
 registries = "General"
 uuid = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
-version = "1.26.10"
+version = "1.27.0"
 weakdeps = ["SparseArrays"]
 
     [deps.ChainRulesCore.extensions]
@@ -5448,10 +5487,10 @@ version = "1.13.0"
 
 [[deps.LinearSolve]]
 deps = ["AMD", "ArrayInterface", "ConcreteStructs", "DocStringExtensions", "EnumX", "GPUArraysCore", "InteractiveUtils", "Krylov", "LHLFactorization", "Libdl", "LinearAlgebra", "MKL_jll", "Markdown", "OpenBLAS_jll", "PrecompileTools", "Preferences", "PureKLU", "RecursiveArrayTools", "Reexport", "SciMLBase", "SciMLLogging", "SciMLOperators", "SciMLStructures", "Setfield", "SparseArrays", "SparseColumnPivotedQR", "SpecializedDeepcopy", "StaticArraysCore"]
-git-tree-sha1 = "d32f7d79ecb2e48990ce876368f2222adfe49f19"
+git-tree-sha1 = "5cdf2299262a2d88efafe81026892732a2d26474"
 registries = "General"
 uuid = "7ed4a6bd-45f5-4d41-b270-4a48e9bafcae"
-version = "5.19.1"
+version = "5.20.0"
 
     [deps.LinearSolve.extensions]
     LinearSolveAMDGPUExt = "AMDGPU"
@@ -5708,10 +5747,14 @@ version = "8.0.1"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
-git-tree-sha1 = "676c0f1c1c34224d6869675047a54b42fdc7b8c5"
+git-tree-sha1 = "d11a866698b49e2f1e7dd718621d0fb82e338b42"
 registries = "General"
 uuid = "77ba4419-2d1f-58cd-9bb1-8ffee604a2e3"
-version = "1.1.5"
+version = "1.2.0"
+weakdeps = ["ChainRulesCore"]
+
+    [deps.NaNMath.extensions]
+    ChainRulesCoreExt = "ChainRulesCore"
 
 [[deps.NearestNeighbors]]
 deps = ["AbstractTrees", "Distances", "StaticArrays"]
@@ -5894,10 +5937,10 @@ version = "2.0.3"
 
 [[deps.OrdinaryDiffEq]]
 deps = ["ADTypes", "CommonSolve", "DiffEqBase", "DocStringExtensions", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "OrdinaryDiffEqDefault", "OrdinaryDiffEqRosenbrock", "OrdinaryDiffEqTsit5", "OrdinaryDiffEqVerner", "SciMLBase", "SciMLLogging"]
-git-tree-sha1 = "bae9b8e5f1d00e51c554648e5094e215164a19f8"
+git-tree-sha1 = "aa3a46e12cabe84944ba261c5df88a2b814d5635"
 registries = "General"
 uuid = "1dea7af3-3e70-54e6-95c3-0bf5283fa5ed"
-version = "7.8.1"
+version = "7.8.2"
 
 [[deps.OrdinaryDiffEqBDF]]
 deps = ["ADTypes", "ArrayInterface", "DiffEqBase", "FastBroadcast", "LinearAlgebra", "MacroTools", "MuladdMacro", "OrdinaryDiffEqCore", "OrdinaryDiffEqDifferentiation", "OrdinaryDiffEqNonlinearSolve", "OrdinaryDiffEqSDIRK", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
@@ -5977,10 +6020,10 @@ version = "2.1.6"
 
 [[deps.OrdinaryDiffEqVerner]]
 deps = ["DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "OrdinaryDiffEqCore", "PrecompileTools", "Preferences", "RecursiveArrayTools", "Reexport", "SciMLBase", "TruncatedStacktraces"]
-git-tree-sha1 = "5a66a18325e678f260e849a62840cb4903ece511"
+git-tree-sha1 = "93342b5a5322c6a75fcd4b66096cac97d1536b11"
 registries = "General"
 uuid = "79d7bb75-1356-48c1-b8c0-6832512096c2"
-version = "2.4.2"
+version = "2.4.3"
 
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
@@ -6225,10 +6268,10 @@ version = "1.4.0"
 
 [[deps.RecursiveArrayTools]]
 deps = ["Adapt", "ArrayInterface", "GPUArraysCore", "LinearAlgebra", "PrecompileTools", "RecipesBase", "SciMLPublic", "SciMLStructures", "StaticArraysCore", "SymbolicIndexingInterface"]
-git-tree-sha1 = "6d0629784a7e08a220a9ef4c47d0e678ecad515f"
+git-tree-sha1 = "93a500a6604f077afdbbe7d564b826f0de8fde39"
 registries = "General"
 uuid = "731186ca-8d62-57ce-b412-fbd966d074cd"
-version = "4.6.0"
+version = "4.6.1"
 
     [deps.RecursiveArrayTools.extensions]
     RecursiveArrayToolsCUDAExt = "CUDA"
@@ -6740,10 +6783,10 @@ version = "4.56.4"
 
 [[deps.Symbolics]]
 deps = ["ADTypes", "AbstractPlutoDingetjes", "ArrayInterface", "Bijections", "CommonWorldInvalidations", "ConstructionBase", "DataStructures", "DiffRules", "DocStringExtensions", "DomainSets", "DynamicPolynomials", "IntervalSets", "Libdl", "LinearAlgebra", "LogExpFunctions", "MacroTools", "Markdown", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "PrecompileTools", "Preferences", "Primes", "RecipesBase", "RuntimeGeneratedFunctions", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "SymbolicLimits", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "021a829b5c8eecc1401471b804909b30b50ba13b"
+git-tree-sha1 = "10025ae0a52c7325fb068bc248f1f4bcc2340122"
 registries = "General"
 uuid = "0c5d862f-8b57-4792-8d23-62f2024744c7"
-version = "7.52.1"
+version = "7.53.0"
 
     [deps.Symbolics.extensions]
     SymbolicsD3TreesExt = "D3Trees"
@@ -6906,10 +6949,10 @@ uuid = "6112ee07-acf9-5e0f-b108-d242c714bf9f"
 version = "1.2.2"
 
 [[deps.WeakCacheSets]]
-git-tree-sha1 = "386050ae4353310d8ff9c228f83b1affca2f7f38"
+git-tree-sha1 = "ea19e573e0d0d6f6f9231b03c1d4d160b18c9018"
 registries = "General"
 uuid = "d30d5f5c-d141-4870-aa07-aabb0f5fe7d5"
-version = "0.1.0"
+version = "0.1.1"
 
 [[deps.WoodburyMatrices]]
 deps = ["LinearAlgebra", "SparseArrays"]
@@ -7126,6 +7169,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─0fc36dec-9f45-4f49-a44f-7884ec33d7be
 # ╟─6d04e973-4f89-42e4-a12a-4ed869433dcb
 # ╟─82efb827-84fd-4692-89ae-732dcaeb68f1
+# ╟─1f33e4c5-3ec3-4f96-98ff-744171dde652
 # ╟─24920a1b-355c-43e1-aff2-028e6f25584c
 # ╠═ad67d733-4365-4b37-ab45-1b936c80d617
 # ╟─8fd489b2-620a-40cd-8283-dc88b7f3584f
@@ -7141,7 +7185,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═03ade87a-a030-4ba3-b0c8-ee7db257c4d2
 # ╠═a3a48a57-0a06-44bc-bdb7-f92382b5b88d
 # ╟─ea06e1f7-7d20-46cd-8a27-378e6a11e95e
-# ╟─1f33e4c5-3ec3-4f96-98ff-744171dde652
 # ╟─08e05c65-06a2-4560-92eb-b014dc7c3d70
 # ╟─2235689d-9c83-4907-aa17-c2624fbeb68d
 # ╟─df8a9449-851c-4546-97a7-7fd4a270a867

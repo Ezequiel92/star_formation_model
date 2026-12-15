@@ -59,7 +59,7 @@ static char *UVB_TABLE_PATH = "../code/src/el_sfr/tables/UVB.txt";
 #define ODE_CMAXSI 6.024096385542168e+00 /* Maximum dust mass per unit mass of Si [dimensionless] */
 #define ODE_CMAXC 1.000000000000000e+00  /* Maximum dust mass per unit mass of C [dimensionless] */
 #define Z_FLOOR 1.0e-10                  /* Metallicity below which a cell is considered pristine [dimensionless] */
-#define ODE_CTION 6.3000e-18             /* Photoionization optical depth constant [cm^2 * mp^(-1)] */
+#define ODE_CTION 6.3000e-18             /* Photoionisation optical depth constant [cm^2 * mp^(-1)] */
 #define ODE_CTDISS 1.0500e-19            /* Photodissociation optical depth constant [cm^2 * mp^(-1)] */
 #define FD_EFF 6.194226208908242e-06     /* Dust fraction floor for condensation [dimensionless] */
 #define WH2 2.0000e-01                   /* Molecular self-shielding parameter [dimensionless] */
