@@ -2526,10 +2526,10 @@ $\begin{align}
 	C_\mathrm{acc,C} &= 18.32 \, m_\mathrm{p}^{-1} \, \mathrm{Myr^{-1} \, cm^3} \, .
 \end{align}$
 
-For $Z = Z_\odot = 0.0127$ (the solar metallicity of $\texttt{AREPO}$) and the solar abundance pattern of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222) scaled to this metallicity,
+For a solar cell, i.e. with $Z = Z_\odot = 0.0127$ (the mass fraction of the metals followed by $\texttt{AREPO}$ for the abundances of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222)) and the Si and C abundances of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222),
 
 $\begin{equation}
-	\tau_\mathrm{dg} \simeq 29 \, \mathrm{Myr} \left(\frac{\rho_\mathrm{cell}}{1 \, m_\mathrm{p} \, \mathrm{cm^{-3}}}\right)^{\!-1} .
+	\tau_\mathrm{dg} \simeq 27 \, \mathrm{Myr} \left(\frac{\rho_\mathrm{cell}}{1 \, m_\mathrm{p} \, \mathrm{cm^{-3}}}\right)^{\!-1} .
 \end{equation}$
 
 Unlike the other constants of the model, $C_\mathrm{dg}$ depends on the cell, through the abundances $Z_\mathrm{Si}$ and $Z_\mathrm{C}$ (which also set the weights $w_\mathrm{X}$), so it is computed at the start of each integration.
@@ -2810,7 +2810,7 @@ $\begin{equation}
 	f_d^\mathrm{max} = \min\!\left( \frac{Z_\mathrm{Si}}{f_\mathrm{Si}} + \frac{Z_\mathrm{C}}{f_\mathrm{C}}, Z \right) \, ,
 \end{equation}$
 
-where the cap at $Z$ only matters for unrealistic abundance patterns, and guarantees $f_Z \geq 0$. For the present-day solar photosphere of [Asplund2009](https://doi.org/10.1146/annurev.astro.46.060407.145222), $f_d^\mathrm{max} / Z = 0.476$, which means that dust can lock at most about half of the metals, because most of the oxygen and elements such as N and Ne do not condense into silicate or graphite grains. For cells without Si and C, $f_d^\mathrm{max} = 0$, so there is no dust and no accretion.
+where the cap at $Z$ only matters for unrealistic abundance patterns, and guarantees $f_Z \geq 0$. For a solar cell (see the section Final form of $\tau_\mathrm{dg}$ and $\tau_\mathrm{da}$), $f_d^\mathrm{max} / Z = 0.50$, which means that dust can lock at most about half of the metals, because most of the oxygen and elements such as N and Ne do not condense into silicate or graphite grains. For cells without Si and C, $f_d^\mathrm{max} = 0$, so there is no dust and no accretion.
 
 #### Cells that enter the model more than once
 
@@ -2885,9 +2885,14 @@ begin
 	# Present-day solar photosphere
 	# Asplund 2009, Tables 1 and 4
 	const X_H_A09  = 0.7381 # Hydrogen mass fraction
-	const Z_A09    = 0.0134 # Metallicity
 	const Z_C_A09  = X_H_A09 * 10^(8.43 - 12) * 12.011 / 1.008 # Carbon mass fraction
 	const Z_Si_A09 = X_H_A09 * 10^(7.51 - 12) * 28.086 / 1.008 # Silicon mass fraction
+
+	# Solar metallicity used in AREPO
+	# It is the mass fraction of the metals followed by AREPO (C, N, O, Ne, Mg, Si,
+	# and Fe) for the abundances of Asplund 2009, so a solar cell has Z = Zsun and
+	# the mass fractions Z_Si_A09 and Z_C_A09 of Si and C
+	const Zsun = 0.0127
 
 	# Atomic mass of the key element
 	# Hirashita 2012, Table 1
@@ -2959,6 +2964,43 @@ begin
 	# Fractional SFR
 	@inline ψ(fm, ρc) = c_star * fm * sqrt(ρc)
 end;
+
+# ╔═╡ eb211ddb-1ba6-4ef0-8712-4aa7c4320c26
+# ╠═╡ skip_as_script = true
+#=╠═╡
+#####################################################################################
+# Condensation rate coefficient compared with LOZ25, for a solar cell (Z = Zsun,
+# with the Si and C abundances of Asplund et al. 2009).
+#####################################################################################
+let
+	# LOZ25 (Wolfire et al. 2008 normalization and Z_eff of Glover & Jappsen 2007)
+	# Eq. 21: 2 R⊙ Cρ (Z + Z_eff) (f_a + f_m + f_i) / (m_p Z⊙)
+	# f_a + f_m + f_i = 1.0
+	R_sun = 3.5e-17u"cm^3 * s^-1"
+	Z_eff = 1e-3 * Zsun
+	c_old = ustrip(
+		Unitful.NoUnits,
+		2 * R_sun * Cρ * (Zsun + Z_eff) / (u"mp" * Zsun) / cc_unit
+	)
+
+	# This work, with the initial dust fraction of a solar cell
+	# c_cond (f_d + f_d^eff), with f_d = f_d(0)
+	fd0   = initial_dust_fraction(
+		Z_Si_A09, Z_C_A09,
+		Zsun,
+	)
+	c_new = c_cond * (fd0 + fd_eff)
+
+	# Coefficients in [mp^-1 Myr^-1 cm^3], and relative change of the rate
+	println("LOZ25           = $(round(c_old; sigdigits=3))")
+	println("this_work       = $(round(c_new; sigdigits=3))")
+	println("relative_change = $(round(c_new / c_old - 1.0; sigdigits=2))")
+	println()
+	println("fd(0) = $(round(fd0; sigdigits=2))")
+	println()
+	println("τ_cond(1 mp cm^-3, fd(0)) = $(round(1.0 / c_new; sigdigits=2)) Myr")
+end
+  ╠═╡ =#
 
 # ╔═╡ 805ef471-1bd2-4ce2-bf50-eeb9c6b10e4d
 begin
@@ -3184,6 +3226,25 @@ begin
 	)
 end;
 
+# ╔═╡ 465838c2-ce27-4a16-b7a0-5dd4babca9ae
+# ╠═╡ skip_as_script = true
+#=╠═╡
+#####################################################################################
+# Dust optical depth for ρ_cell = 1 mp cm^-3 and ρ_cell = 100 mp cm^-3
+#####################################################################################
+let
+	fd0 = initial_dust_fraction(Z_Si_A09, Z_C_A09, Zsun)
+
+	τd(ρc) = c_sd * fd0 * L_sh(ρc) * ρc
+
+	println("τd(1 mp cm^-3) = $(round(τd(1.0); sigdigits=2))")
+	println("τd(100 mp cm^-3) = $(round(τd(100.0); sigdigits=2))")
+	println()
+	println("exp(-τd(1 mp cm^-3)) = $(round(exp(-τd(1.0)); sigdigits=2))")
+	println("exp(-τd(100 mp cm^-3)) = $(round(exp(-τd(100.0)); sigdigits=2))")
+end
+  ╠═╡ =#
+
 # ╔═╡ 2a39d6f8-da49-4976-9aa7-889391e55a5d
 begin
 	# Material density of the grains (Hirashita 2012, Table 1)
@@ -3330,13 +3391,33 @@ end;
 # ╠═╡ skip_as_script = true
 #=╠═╡
 #####################################################################################
-# Maximum dust-to-metal ratio, f_d_max / Z, for Z = Zsun with the
-# solar abundance pattern of Asplund et al. 2009
+# Maximum dust-to-metal ratio, f_d_max / Z, for a solar cell (Z = Zsun, with the
+# Si and C abundances of Asplund et al. 2009)
 #####################################################################################
 let
-	fd_max_sun = ((Z_Si_A09 / f_Si) + (Z_C_A09 / f_C)) / Z_A09
+	fd_max_sun = ((Z_Si_A09 / f_Si) + (Z_C_A09 / f_C)) / Zsun
 
 	println("fd_max(⊙) = $(round(fd_max_sun; sigdigits=3))")
+end
+  ╠═╡ =#
+
+# ╔═╡ 3a2fce00-7fee-4c04-9ed0-8e7cdc5bcc0a
+# ╠═╡ skip_as_script = true
+#=╠═╡
+#####################################################################################
+# Dust growth time scale, τ_dg = 1 / (C_dg ρ_cell), for a solar cell (Z = Zsun,
+# with the Si and C abundances of Asplund et al. 2009), at ρ_cell = 1 mp cm^(-3)
+#####################################################################################
+let
+	# Dust growth constant [Myr^(-1) * mp^(-1) * cm^3]
+	_, c_dg = accretion_parameters(Z_Si_A09, Z_C_A09, Zsun)
+
+	# Cell density [mp * cm^(-3)]
+	ρ_cell = 1.0
+
+	println(
+		"τ_dg(ρ=1 mp cm^-3) = $(round(1.0 / (c_dg * ρ_cell); sigdigits=3) * u"Myr")"
+	)
 end
   ╠═╡ =#
 
@@ -3351,6 +3432,20 @@ let
 
 	println("Dref = $(round(D_ref; sigdigits=3))")
 	println("Dref mp = $(round(Drefmp; sigdigits=3))")
+end
+  ╠═╡ =#
+
+# ╔═╡ 3871738a-a126-4996-ad95-9674564a4931
+# ╠═╡ skip_as_script = true
+#=╠═╡
+#####################################################################################
+# Dust-to-metal ratio of the initial condition, f_d(0) / Z, for a solar cell
+# (Z = Zsun, with the Si and C abundances of Asplund et al. 2009)
+#####################################################################################
+let
+	println(
+		"DZ(⊙) = $(round(initial_dust_fraction(Z_Si_A09, Z_C_A09, Zsun) / Zsun; sigdigits=2))"
+	)
 end
   ╠═╡ =#
 
@@ -3577,13 +3672,10 @@ begin
 	# and a fully ionized hot phase), and the gas initial conditions of the model
 	#################################################################################
 
-	# Solar metallicity used in AREPO
-    const Zsun = 0.0127
-
 	# Metallicity and abundances of Si and C
 	const EXAMPLE_Z    = Zsun
-	const EXAMPLE_Z_Si = Z_Si_A09 * Zsun / Z_A09
-	const EXAMPLE_Z_C  = Z_C_A09 * Zsun / Z_A09
+	const EXAMPLE_Z_Si = Z_Si_A09
+	const EXAMPLE_Z_C  = Z_C_A09
 
 	# Ionized and neutral fractions of the gas
 	const EXAMPLE_FI_GAS = 0.1
@@ -3612,108 +3704,6 @@ begin
 		EXAMPLE_Z_C,  # [dimensionless]
 	]
 end;
-
-# ╔═╡ eb211ddb-1ba6-4ef0-8712-4aa7c4320c26
-# ╠═╡ skip_as_script = true
-#=╠═╡
-#####################################################################################
-# Condensation rate coefficient compared with LOZ25, for a cell with Z = Zsun and
-# the solar abundance pattern (Asplund et al. 2009, scaled to Zsun).
-#####################################################################################
-let
-	# LOZ25 (Wolfire et al. 2008 normalization and Z_eff of Glover & Jappsen 2007)
-	# Eq. 21: 2 R⊙ Cρ (Z + Z_eff) (f_a + f_m + f_i) / (m_p Z⊙)
-	# f_a + f_m + f_i = 1.0
-	R_sun = 3.5e-17u"cm^3 * s^-1"
-	Z_eff = 1e-3 * Zsun
-	c_old = ustrip(
-		Unitful.NoUnits,
-		2 * R_sun * Cρ * (Zsun + Z_eff) / (u"mp" * Zsun) / cc_unit
-	)
-
-	# This work, with the initial dust fraction of a solar cell
-	# c_cond (f_d + f_d^eff), with f_d = f_d(0)
-	fd0   = initial_dust_fraction(
-		Z_Si_A09 * Zsun / Z_A09, Z_C_A09 * Zsun / Z_A09,
-		Zsun,
-	)
-	c_new = c_cond * (fd0 + fd_eff)
-
-	# Coefficients in [mp^-1 Myr^-1 cm^3], and relative change of the rate
-	println("LOZ25           = $(round(c_old; sigdigits=3))")
-	println("this_work       = $(round(c_new; sigdigits=3))")
-	println("relative_change = $(round(c_new / c_old - 1.0; sigdigits=2))")
-	println()
-	println("fd(0) = $(round(fd0; sigdigits=2))")
-	println()
-	println("τ_cond(1 mp cm^-3, fd(0)) = $(round(1.0 / c_new; sigdigits=2)) Myr")
-end
-  ╠═╡ =#
-
-# ╔═╡ 465838c2-ce27-4a16-b7a0-5dd4babca9ae
-# ╠═╡ skip_as_script = true
-#=╠═╡
-#####################################################################################
-# Dust optical depth for ρ_cell = 1 mp cm^-3 and ρ_cell = 100 mp cm^-3
-#####################################################################################
-let
-	Z_Si = Z_Si_A09 * Zsun / Z_A09
-	Z_C  = Z_C_A09 * Zsun / Z_A09
-
-	fd0 = initial_dust_fraction(Z_Si, Z_C, Zsun)
-
-	τd(ρc) = c_sd * fd0 * L_sh(ρc) * ρc
-
-	println("τd(1 mp cm^-3) = $(round(τd(1.0); sigdigits=2))")
-	println("τd(100 mp cm^-3) = $(round(τd(100.0); sigdigits=2))")
-	println()
-	println("exp(-τd(1 mp cm^-3)) = $(round(exp(-τd(1.0)); sigdigits=2))")
-	println("exp(-τd(100 mp cm^-3)) = $(round(exp(-τd(100.0)); sigdigits=2))")
-end
-  ╠═╡ =#
-
-# ╔═╡ 3a2fce00-7fee-4c04-9ed0-8e7cdc5bcc0a
-# ╠═╡ skip_as_script = true
-#=╠═╡
-#####################################################################################
-# Dust growth time scale, τ_dg = 1 / (C_dg ρ_cell), for Z = Zsun
-# with the solar abundance pattern (Asplund et al. 2009, scaled to Zsun),
-# at ρ_cell = 1 mp cm^(-3)
-#####################################################################################
-let
-	# Si and C mass fractions for the solar abundance pattern, scaled to Zsun
-	Z_Si = Z_Si_A09 * Zsun / Z_A09
-	Z_C  = Z_C_A09 * Zsun / Z_A09
-
-	# Dust growth constant [Myr^(-1) * mp^(-1) * cm^3]
-	_, c_dg = accretion_parameters(Z_Si, Z_C, Zsun)
-
-	# Cell density [mp * cm^(-3)]
-	ρ_cell = 1.0
-
-	println(
-		"τ_dg(ρ=1 mp cm^-3) = $(round(1.0 / (c_dg * ρ_cell); sigdigits=3) * u"Myr")"
-	)
-end
-  ╠═╡ =#
-
-# ╔═╡ 3871738a-a126-4996-ad95-9674564a4931
-# ╠═╡ skip_as_script = true
-#=╠═╡
-#####################################################################################
-# Dust-to-metal ratio of the initial condition, f_d(0) / Z, for Z = Zsun with the
-# solar abundance pattern of Asplund et al. 2009, scaled to Zsun
-#####################################################################################
-let
-	# Si and C mass fractions for the solar abundance pattern, scaled to Zsun
-	Z_Si = Z_Si_A09 * Zsun / Z_A09
-	Z_C  = Z_C_A09 * Zsun / Z_A09
-
-	println(
-		"DZ(⊙) = $(round(initial_dust_fraction(Z_Si, Z_C, Zsun) / Zsun; sigdigits=2))"
-	)
-end
-  ╠═╡ =#
 
 # ╔═╡ 8fd489b2-620a-40cd-8283-dc88b7f3584f
 # ╠═╡ skip_as_script = true
